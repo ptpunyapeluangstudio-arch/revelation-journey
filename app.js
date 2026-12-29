@@ -26,6 +26,11 @@ const KISAH=[
 const GALERI=[
  ['g-balon','Lembah Kapadokia','Turkiye'],['g-petra','Al-Khazneh, Petra','Yordania'],['g-pergamus','Akropolis Pergamus','Turkiye'],['g-sardis','Gimnasium Sardis','Turkiye'],
  ['g-roma','Sungai Tiber dan Basilika Santo Petrus','Roma'],['g-yerusalem','Yerusalem dari Bukit Zaitun','Holyland'],['g-efesus','Perpustakaan Celsus, Efesus','Turkiye'],['g-kapadokia','Kapadokia dari udara','Turkiye'],['g-pantheon','Pantheon saat senja','Roma'],['g-smirna','Agora Smirna, Izmir','Turkiye']];
+// testimoni asli dari peserta: [cerita, nama, asal kota atau gereja, trip]
+// Contoh pengisian: ['Isi cerita peserta','Nama','Kota','Turkiye 2027']
+// Selama kosong, bagian ini menampilkan undangan berbagi cerita.
+const TESTIMONI=[];
+const UNDANGAN=[['Momen yang paling membekas','Tempat, ibadah, atau percakapan yang masih Anda ingat sampai hari ini.'],['Ayat yang terasa berbeda','Bagian Alkitab yang Anda baca dengan cara baru setelah melihat tempatnya.'],['Pesan untuk calon peserta','Hal yang ingin Anda sampaikan kepada mereka yang baru akan berangkat.']];
 const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:TR.IZ.Selcuk_Ephesus_Celsus-Library_32_3x2-R_5K.jpg">Efesus</a>: Roy Egloff, CC BY-SA 4.0, langit diganti, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Agora_of_İzmir,_July_2012.jpg">Smirna</a>: 31774, CC0, dipotong, warna diubah`,
@@ -77,6 +82,11 @@ kt.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(
 pilih(0,false);
 $('#alur').innerHTML=KISAH.map(([f,n,t,y])=>`<li><img src="img/${f}.jpg" alt="" loading="lazy"><div><h3>${n}</h3><p>${t}</p><small>${y}</small></div></li>`).join('');
 $('#cepat').addEventListener('submit',e=>{e.preventDefault();for(const k of['tuju','waktu','orang'])$('#'+k).value=$('#c-'+k).value;$('#hasil').hidden=true;$('#rencana').scrollIntoView();$('#nama').focus({preventScroll:true})});
+// Testimoni
+const aman=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
+$('#tket').textContent=TESTIMONI.length?'Dituturkan langsung oleh mereka yang sudah berangkat.':'Pernah berangkat bersama kami? Cerita Anda bisa menguatkan calon peserta berikutnya.';
+$('#testi').innerHTML=TESTIMONI.length?TESTIMONI.map(([c,n,k,t])=>`<blockquote><p>${aman(c)}</p><footer><b>${aman(n)}</b>${aman(k)}, ${aman(t)}</footer></blockquote>`).join(''):
+ UNDANGAN.map(([j,t])=>`<a href="${wa(`Halo RJ, saya ingin berbagi cerita perjalanan.\n${j}: `)}" target="_blank" rel="noopener"><h3>${j}</h3><p>${t}</p><u>Kirim cerita</u></a>`).join('');
 // Galeri
 $('#mosaik').innerHTML=GALERI.map(([f,n,g],i)=>`<button data-i="${i}" aria-label="Perbesar foto ${n}"><img src="img/${f}.jpg" alt="${n}, ${g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
 const bs=$('#besar');let ft=0;const foto=n=>{ft=(n+GALERI.length)%GALERI.length;const [f,a,g]=GALERI[ft];$('#bfoto').src=`img/${f}.jpg`;$('#bfoto').alt=`${a}, ${g}`;$('#bket').textContent=`${a}, ${g}`};
