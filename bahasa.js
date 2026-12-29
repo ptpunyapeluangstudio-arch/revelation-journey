@@ -7,7 +7,7 @@ const KAMUS={en:{
 'Langsung ke isi':'Skip to content','Menu':'Menu','Turkiye 2027':'Turkiye 2027','Tentang':'About','7 Gereja':'7 Churches','Tujuan':'Destinations','Galeri':'Gallery','FAQ':'FAQ','Rencanakan trip':'Plan a trip',
 'Tanya jadwal':'Ask for dates','Cek jadwal':'Check dates','Tanya dan daftar':'Ask and register','Lihat poster':'View poster','Lihat trip Turkiye 2027':'See the Turkiye 2027 trip','Tanya lewat WhatsApp':'Ask on WhatsApp','Kirim cerita':'Send your story','Susun pesan WhatsApp':'Prepare WhatsApp message','Buka WhatsApp':'Open WhatsApp',
 // Pembuka
-'Kisah Iman':'Your Next','Berikutnya':'Faith Story','Dimulai di Sini':'Starts Here','Partner perjalanan Anda ke Holyland, Timur Tengah, Asia, dan Eropa.':'Your travel partner to the Holy Land, the Middle East, Asia, and Europe.',
+'WELCOME':'WELCOME','HOME':'HOME','Partner perjalanan Anda ke Holyland, Timur Tengah, Asia, dan Eropa.':'Your travel partner to the Holy Land, the Middle East, Asia, and Europe.',
 '12–21 April 2027':'12–21 April 2027','Turkiye, 10 hari':'Turkiye, 10 days','7 gereja':'7 churches','dalam Kitab Wahyu':'in the Book of Revelation','Rp32.000.000':'Rp32,000,000','minimal 30 peserta':'minimum 30 participants',
 // Trip
 'Menyusuri':'Walking the','Tujuh Gereja Mula-Mula':'Seven Early Churches','Sepuluh hari di Turkiye, mengunjungi tujuh kota penerima surat dalam Kitab Wahyu.':'Ten days in Turkiye, visiting the seven cities that received the letters in Revelation.',
