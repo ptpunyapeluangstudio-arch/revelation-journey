@@ -25,7 +25,9 @@ const KISAH=semua([
 // galeri: foto, nama tempat, negara (urutan menentukan posisi di mosaik)
 const GALERI=semua([
  ['g-balon','Lembah Kapadokia','Turkiye'],['g-petra','Al-Khazneh, Petra','Yordania'],['g-pergamus','Akropolis Pergamus','Turkiye'],['g-sardis','Gimnasium Sardis','Turkiye'],
- ['g-roma','Sungai Tiber dan Basilika Santo Petrus','Roma'],['g-yerusalem','Yerusalem dari Bukit Zaitun','Holyland'],['g-efesus','Perpustakaan Celsus, Efesus','Turkiye'],['g-kapadokia','Kapadokia dari udara','Turkiye'],['g-pantheon','Pantheon saat senja','Roma'],['g-smirna','Agora Smirna, Izmir','Turkiye']]);
+ ['g-roma','Sungai Tiber dan Basilika Santo Petrus','Roma'],['g-yerusalem','Yerusalem dari Bukit Zaitun','Holyland'],['g-efesus','Perpustakaan Celsus, Efesus','Turkiye'],['g-kapadokia','Kapadokia dari udara','Turkiye'],['g-pantheon','Pantheon saat senja','Roma'],['g-smirna','Agora Smirna, Izmir','Turkiye'],
+ // mulai dari sini hanya tampil di galeri.html
+ ['t-makam','Taman Makam, Yerusalem','Holyland'],['t-kapernaum','Rumah ibadat Kapernaum','Holyland'],['t-korintus','Kuil Apolo, Korintus','Yunani'],['t-betlehem','Gereja Kelahiran, Betlehem','Holyland'],['t-lautmati','Laut Mati','Holyland'],['t-filipi','Reruntuhan Filipi','Yunani'],['t-nazaret','Basilika Kabar Sukacita, Nazaret','Holyland'],['t-yordan','Sungai Yordan','Holyland'],['t-atena','Areopagus, Atena','Yunani']]);
 // testimoni asli dari peserta: [cerita, nama, asal kota atau gereja, trip]
 // Contoh pengisian: ['Isi cerita peserta','Nama','Kota','Turkiye']
 // Selama kosong, bagian ini menampilkan undangan berbagi cerita.
@@ -53,7 +55,16 @@ const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:Al_Khazna_(The_Treasury).jpg">Galeri: Al-Khazneh</a>: Qais E. Tweissi, CC BY-SA 4.0, dipotong`,
  `<a href="https://commons.wikimedia.org/wiki/File:Cappadocia_Aerial_View_Landscape.jpg">Galeri: Kapadokia dari udara</a>: Benh Lieu Song, CC BY-SA 4.0, dipotong`,
  `<a href="https://commons.wikimedia.org/wiki/File:Smyrna_Agora.jpg">Galeri: Agora Smirna</a>: Arkiyolok, CC BY-SA 4.0, dipotong`,
- `<a href="https://commons.wikimedia.org/wiki/File:Ponte_Vittorio_Emanuele_II_San_Pietro,_Rome,_Italy.jpg">Galeri: Sungai Tiber</a>: Jebulon, CC BY-SA 3.0, dipotong`];
+ `<a href="https://commons.wikimedia.org/wiki/File:Ponte_Vittorio_Emanuele_II_San_Pietro,_Rome,_Italy.jpg">Galeri: Sungai Tiber</a>: Jebulon, CC BY-SA 3.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Jerusalem_Garden_Tomb_(43300924231).jpg">Taman Makam</a>: Gary Todd, CC0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Church_of_the_Nativity_(Bethlehem,_2008).jpg">Betlehem</a>: Berthold Werner, domain publik, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Nazareth_Basilica_of_the_Annunciation_Israel_2010.jpg">Nazaret</a>: Miłośnik Podróży, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Ruins_of_the_White_Synagoge_in_Capernaum_(34682858815).jpg">Kapernaum</a>: Eduard Marmet, CC BY-SA 2.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:127031_qasr_al-yahud_-_baptismal_site_in_jordan_PikiWiki_Israel.jpg">Sungai Yordan</a>: שלמה רודד, CC BY 2.5, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:2022-11-15_10-02-43_JO_day3_Dead_Sea_JH_(52594775449).jpg">Laut Mati</a>: Jan Helebrant, CC0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Αρχαία.jpg">Filipi</a>: Stavasile, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:At_the_foot_of_the_Areopagus_on_July_25,_2020.jpg">Atena</a>: George E. Koronaios, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Korinth_BW_2017-10-10_10-54-58.jpg">Korintus</a>: Berthold Werner, CC BY-SA 3.0, dipotong`];
 const $=s=>document.querySelector(s),wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 
 if($('#reg'))$('#reg').innerHTML=KAWASAN.map(k=>`<a href="${k.u}"><img src="img/${k.f}.jpg" alt="${k.a}" loading="lazy"><h3>${k.n}</h3><p>${k.t}</p><u>${t('Lihat perjalanan')}</u></a>`).join('');
@@ -109,7 +120,7 @@ bs.addEventListener('click',e=>e.target==bs&&bs.close());bs.addEventListener('ke
 }
 const hd=$('header'),padat=()=>hd.classList.toggle('solid',scrollY>60);addEventListener('scroll',padat,{passive:true});padat();
 
-$('#kredit').innerHTML=KREDIT.map(k=>`<li>${LANG=='id'?k:k.replace('langit diganti','sky replaced').replace('warna diubah','colours changed').replace('dipotong','cropped')}</li>`).join('');
+$('#kredit').innerHTML=KREDIT.map(k=>`<li>${LANG=='id'?k:k.replace('langit diganti','sky replaced').replace('warna diubah','colours changed').replace('dipotong','cropped').replace('domain publik','public domain')}</li>`).join('');
 document.querySelectorAll('#nav a,.peta-situs a').forEach(a=>a.pathname==location.pathname&&a.setAttribute('aria-current','page'));
 const nav=$('#nav'),mn=$('#menu'),buka=v=>mn.setAttribute('aria-expanded',nav.classList.toggle('show',v));
 mn.onclick=()=>buka();nav.onclick=e=>e.target.closest('a')&&buka(false);
