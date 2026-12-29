@@ -6,3 +6,4 @@ Situs statis tanpa proses build: `index.html`, `style.css`, `app.js`.
 - Kawasan, tujuh kota, dan kredit foto: bagian atas `app.js`.
 - Tanggal dan harga trip Turkiye: `index.html` (bilah merah, bagian `#turkiye`, dan meta description).
 - Saat website resmi tayang: hapus baris `noindex` di `index.html`.
+- Saat domain `revelation-journey.com` aktif: ganti alamat GitHub Pages di `og:url` dan `og:image` (`index.html`) ke domain itu.
