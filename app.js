@@ -22,6 +22,10 @@ const KISAH=[
  ['tiatira','Lidia berasal dari Tiatira','Penjual kain ungu ini membuka hati dan rumahnya di Filipi bagi Paulus.','Kisah Para Rasul 16:14–15'],
  ['smirna','Polikarpus setia di Smirna','Uskup Smirna ini mati sebagai martir pada abad kedua karena menolak menyangkal Kristus.','Tradisi gereja mula-mula'],
  ['laodikia','Surat yang dibacakan di Laodikia','Paulus meminta suratnya kepada jemaat Kolose dibacakan juga kepada jemaat Laodikia.','Kolose 4:16']];
+// galeri: foto, nama tempat, negara (urutan menentukan posisi di mosaik)
+const GALERI=[
+ ['g-balon','Lembah Kapadokia','Turkiye'],['g-petra','Al-Khazneh, Petra','Yordania'],['g-pergamus','Akropolis Pergamus','Turkiye'],['g-sardis','Gimnasium Sardis','Turkiye'],
+ ['g-roma','Sungai Tiber dan Basilika Santo Petrus','Roma'],['g-yerusalem','Yerusalem dari Bukit Zaitun','Holyland'],['g-efesus','Perpustakaan Celsus, Efesus','Turkiye'],['g-kapadokia','Kapadokia dari udara','Turkiye'],['g-pantheon','Pantheon saat senja','Roma'],['g-smirna','Agora Smirna, Izmir','Turkiye']];
 const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:TR.IZ.Selcuk_Ephesus_Celsus-Library_32_3x2-R_5K.jpg">Efesus</a>: Roy Egloff, CC BY-SA 4.0, langit diganti, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Agora_of_İzmir,_July_2012.jpg">Smirna</a>: 31774, CC0, dipotong, warna diubah`,
@@ -34,7 +38,17 @@ const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:Sunset_over_Jerusalem_from_the_Mount_of_Olives_01.jpg">Yerusalem</a>: Davide Mauro, CC BY-SA 4.0, dipotong`,
  `<a href="https://commons.wikimedia.org/wiki/File:Bergama_(Pergamon)_Antik_Kenti.jpg">Latar akropolis Pergamus</a>: Ferit Baycuman, CC BY-SA 4.0, langit diganti, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Hot_Air_Balloons_over_Cappadocia_6.jpg">Kapadokia</a>: Slyronit, CC BY-SA 4.0, dipotong, warna diubah`,
- `<a href="https://commons.wikimedia.org/wiki/File:Rome_St.Peter%27s_Basilica_at_dusk.jpg">Roma</a>: Flickr 101165136@N07, CC BY 2.0, dipotong`];
+ `<a href="https://commons.wikimedia.org/wiki/File:Rome_St.Peter%27s_Basilica_at_dusk.jpg">Roma</a>: Flickr 101165136@N07, CC BY 2.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Jerusalem_panorama_from_Mount_of_Olives_07112018.jpg">Galeri: Yerusalem dari Bukit Zaitun</a>: Beko, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Hot_Air_Balloons_over_Cappadocia_3.jpg">Galeri: Lembah Kapadokia</a>: Slyronit, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:The_Pantheon_at_dusk.jpg">Galeri: Pantheon</a>: Dark Rome Tours &amp; Walks, CC BY 2.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Efes_Celsus_Kütüphanesi.jpg">Galeri: Perpustakaan Celsus</a>: Hamdigumus, CC0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:The_Bath-Gymnasium_complex_at_Sardis,_late_2nd_-_early_3rd_century_AD,_Sardis,_Turkey_(17098680002).jpg">Galeri: Gimnasium Sardis</a>: Carole Raddato, CC BY-SA 2.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Acropolis_columns_of_Pergamon.jpg">Galeri: Akropolis Pergamus</a>: Antoloji, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Al_Khazna_(The_Treasury).jpg">Galeri: Al-Khazneh</a>: Qais E. Tweissi, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Cappadocia_Aerial_View_Landscape.jpg">Galeri: Kapadokia dari udara</a>: Benh Lieu Song, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Smyrna_Agora.jpg">Galeri: Agora Smirna</a>: Arkiyolok, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Ponte_Vittorio_Emanuele_II_San_Pietro,_Rome,_Italy.jpg">Galeri: Sungai Tiber</a>: Jebulon, CC BY-SA 3.0, dipotong`];
 const $=s=>document.querySelector(s),wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 
 $('#reg').innerHTML=KAWASAN.map(k=>`<a href="${wa(`Halo RJ, saya ingin tahu jadwal trip ${k.n}.`)}" target="_blank" rel="noopener"><img src="img/${k.f}.jpg" alt="${k.a}" loading="lazy"><h3>${k.n}</h3><p>${k.t}</p><u>Tanya jadwal</u></a>`).join('');
@@ -63,6 +77,12 @@ kt.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(
 pilih(0,false);
 $('#alur').innerHTML=KISAH.map(([f,n,t,y])=>`<li><img src="img/${f}.jpg" alt="" loading="lazy"><div><h3>${n}</h3><p>${t}</p><small>${y}</small></div></li>`).join('');
 $('#cepat').addEventListener('submit',e=>{e.preventDefault();for(const k of['tuju','waktu','orang'])$('#'+k).value=$('#c-'+k).value;$('#hasil').hidden=true;$('#rencana').scrollIntoView();$('#nama').focus({preventScroll:true})});
+// Galeri
+$('#mosaik').innerHTML=GALERI.map(([f,n,g],i)=>`<button data-i="${i}" aria-label="Perbesar foto ${n}"><img src="img/${f}.jpg" alt="${n}, ${g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
+const bs=$('#besar');let ft=0;const foto=n=>{ft=(n+GALERI.length)%GALERI.length;const [f,a,g]=GALERI[ft];$('#bfoto').src=`img/${f}.jpg`;$('#bfoto').alt=`${a}, ${g}`;$('#bket').textContent=`${a}, ${g}`};
+$('#mosaik').onclick=e=>{const b=e.target.closest('button');if(b){foto(+b.dataset.i);bs.showModal()}};
+$('#bkiri').onclick=()=>foto(ft-1);$('#bkanan').onclick=()=>foto(ft+1);$('#tutup').onclick=()=>bs.close();
+bs.addEventListener('click',e=>e.target==bs&&bs.close());bs.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d)foto(ft+d)});
 const hd=$('header'),padat=()=>hd.classList.toggle('solid',scrollY>60);addEventListener('scroll',padat,{passive:true});padat();
 
 $('#kredit').innerHTML=KREDIT.map(k=>`<li>${k}</li>`).join('');
