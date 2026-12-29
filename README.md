@@ -1,1 +1,8 @@
-# revelation-journey
+# Website Revelation Journey
+
+Situs statis tanpa proses build: `index.html`, `style.css`, `app.js`.
+
+- Nomor WhatsApp: `WA` di `app.js`, serta tautan `wa.me` dan `tel:` di `index.html`.
+- Kawasan, tujuh kota, dan kredit foto: bagian atas `app.js`.
+- Tanggal dan harga trip Turkiye: `index.html` (bilah merah, bagian `#turkiye`, dan meta description).
+- Saat website resmi tayang: hapus baris `noindex` di `index.html`.
