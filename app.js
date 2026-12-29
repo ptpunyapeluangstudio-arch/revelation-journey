@@ -3,9 +3,9 @@
 {
 const WA='6288213509165';
 const KAWASAN=semua([
- {n:'Holyland',f:'yerusalem',a:'Matahari terbenam di atas Kota Tua Yerusalem',t:'Tanah Perjanjian, jejak kehidupan Yesus dan para nabi'},
- {n:'Turkiye',f:'sardis',a:'Kompleks gimnasium Sardis',t:'Menelusuri Pewahyuan 7 Gereja Mula-Mula'},
- {n:'Eropa',f:'roma',a:'Basilika Santo Petrus di Roma saat senja',t:'Mengalami Tuhan di negara-negara indah, dalam program I SEE JESUS'}]);
+ {n:'Holyland',u:'holyland.html',f:'yerusalem',a:'Matahari terbenam di atas Kota Tua Yerusalem',t:'Tanah Perjanjian, jejak kehidupan Yesus dan para nabi'},
+ {n:'Turkiye',u:'turkiye.html',f:'sardis',a:'Kompleks gimnasium Sardis',t:'Menelusuri Pewahyuan 7 Gereja Mula-Mula'},
+ {n:'Eropa',u:'eropa.html',f:'roma',a:'Basilika Santo Petrus di Roma saat senja',t:'Mengalami Tuhan di negara-negara indah, dalam program I SEE JESUS'}]);
 // nama, nama kota sekarang, ayat, isi surat, lintang, bujur, foto, teks alt
 const KOTA=semua([
  ['Efesus','Selçuk','Wahyu 2:1–7','Diajak kembali kepada kasih yang semula.',37.94,27.34,'kota-efesus','Perpustakaan Celsus di Efesus'],
@@ -56,15 +56,18 @@ const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:Ponte_Vittorio_Emanuele_II_San_Pietro,_Rome,_Italy.jpg">Galeri: Sungai Tiber</a>: Jebulon, CC BY-SA 3.0, dipotong`];
 const $=s=>document.querySelector(s),wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 
-$('#reg').innerHTML=KAWASAN.map(k=>`<a href="${wa(`${t('Halo RJ, saya ingin tahu jadwal trip')} ${k.n}.`)}" target="_blank" rel="noopener"><img src="img/${k.f}.jpg" alt="${k.a}" loading="lazy"><h3>${k.n}</h3><p>${k.t}</p><u>${t('Tanya jadwal')}</u></a>`).join('');
+if($('#reg'))$('#reg').innerHTML=KAWASAN.map(k=>`<a href="${k.u}"><img src="img/${k.f}.jpg" alt="${k.a}" loading="lazy"><h3>${k.n}</h3><p>${k.t}</p><u>${t('Lihat perjalanan')}</u></a>`).join('');
 document.querySelectorAll('[data-wa]').forEach(a=>{a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
 
+if($('#rute')){
 // Peta: proyeksi yang sama dengan garis pantai (Natural Earth) di index.html
 const xy=k=>[(k[5]-25.9)*.783*290,(39.55-k[4])*290],P=KOTA.map(xy);
 const lengkung=P.slice(1).map(([x,y],i)=>{const [a,b]=P[i],s=i%2?-.16:.16;return `Q${(a+x)/2+(y-b)*s},${(b+y)/2-(x-a)*s} ${x},${y}`}).join('');
 const LBL=[[-30,12,'end'],[-24,6,'end'],[0,-34,'middle'],[22,-10,'start'],[-8,46,'middle'],[24,4,'start'],[-26,30,'end']];
 $('#rute').innerHTML=`<path d="M${P[0]}${lengkung}"/>`+KOTA.map((k,i)=>`<circle class="hl" cx="${P[i][0]}" cy="${P[i][1]}" r="24"/><circle cx="${P[i][0]}" cy="${P[i][1]}" r="8"/><text x="${P[i][0]+LBL[i][0]}" y="${P[i][1]+LBL[i][1]}" text-anchor="${LBL[i][2]}">${k[0]}</text>`).join('');
 $('#pol').innerHTML=POLAROID.map(([f,n,a])=>`<figure><img src="img/${f}.jpg" alt="${a}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
+}
+if($('#kota')){
 // Tujuh surat: kartu bertumpuk, yang terpilih di depan
 const N=KOTA.length,kt=$('#kota');let kini=0;
 kt.innerHTML=KOTA.map((k,i)=>`<article data-i="${i}"><img src="img/${k[6]}.jpg" alt="${k[7]}" loading="lazy"><div><h3>${k[0]}</h3><p>${k[3]}</p><small>${k[2]}<br>${t('Kini')} ${k[1]}</small></div></article>`).join('');
@@ -80,27 +83,43 @@ kt.addEventListener('click',e=>{const c=e.target.closest('article');if(c&&!geser
 $('#titik').onclick=e=>e.target.dataset.i&&pilih(+e.target.dataset.i);
 kt.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();pilih(kini+d)}});
 pilih(0,false);
-$('#alur').innerHTML=KISAH.map(([f,n,c,y])=>`<li><img src="img/${f}.jpg" alt="" loading="lazy"><div><h3>${n}</h3><p>${c}</p><small>${y}</small></div></li>`).join('');
-$('#cepat').addEventListener('submit',e=>{e.preventDefault();for(const k of['tuju','waktu','orang'])$('#'+k).value=$('#c-'+k).value;$('#hasil').hidden=true;$('#rencana').scrollIntoView();$('#nama').focus({preventScroll:true})});
+}
+if($('#alur'))$('#alur').innerHTML=KISAH.map(([f,n,c,y])=>`<li><img src="img/${f}.jpg" alt="" loading="lazy"><div><h3>${n}</h3><p>${c}</p><small>${y}</small></div></li>`).join('');
+if($('#cepat'))$('#cepat').addEventListener('submit',e=>{e.preventDefault();for(const k of['tuju','waktu','orang'])$('#'+k).value=$('#c-'+k).value;$('#hasil').hidden=true;$('#rencana').scrollIntoView();$('#nama').focus({preventScroll:true})});
 // Testimoni
 const aman=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
+if($('#testi')){
 $('#tket').textContent=t(TESTIMONI.length?'Dituturkan langsung oleh mereka yang sudah berangkat.':'Pernah berangkat bersama kami? Cerita Anda bisa menguatkan calon peserta berikutnya.');
 $('#testi').innerHTML=TESTIMONI.length?TESTIMONI.map(([c,n,k,p])=>`<blockquote><p>${aman(c)}</p><footer><b>${aman(n)}</b>${aman(k)}, ${aman(p)}</footer></blockquote>`).join(''):
  UNDANGAN.map(([j,c])=>`<a href="${wa(`${t('Halo RJ, saya ingin berbagi cerita perjalanan.')}\n${j}: `)}" target="_blank" rel="noopener"><h3>${j}</h3><p>${c}</p><u>${t('Kirim cerita')}</u></a>`).join('');
+}
+if($('#mosaik')){
 // Galeri
-$('#mosaik').innerHTML=GALERI.map(([f,n,g],i)=>`<button data-i="${i}" aria-label="${t('Perbesar foto')} ${n}"><img src="img/${f}.jpg" alt="${n}, ${g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
-const bs=$('#besar');let ft=0;const foto=n=>{ft=(n+GALERI.length)%GALERI.length;const [f,a,g]=GALERI[ft];$('#bfoto').src=`img/${f}.jpg`;$('#bfoto').alt=`${a}, ${g}`;$('#bket').textContent=`${a}, ${g}`};
+// Beranda menampilkan sepuluh foto pertama, galeri.html menampilkan semuanya dengan saringan
+const penuh='semua' in $('#mosaik').dataset,KAW={Holyland:0,'Holy Land':0,Turkiye:1,Roma:2,Rome:2,Yunani:2,Greece:2};
+$('#mosaik').innerHTML=(penuh?GALERI:GALERI.slice(0,10)).map(([f,n,g],i)=>`<button data-i="${i}" data-k="${KAW[g]??''}" aria-label="${t('Perbesar foto')} ${n}"><img src="img/${f}.jpg" alt="${n}, ${g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
+const bs=$('#besar');let ft=0;const tampil=()=>[...$('#mosaik').children].filter(b=>!b.hidden).map(b=>+b.dataset.i);
+const geserFoto=d=>{const u=tampil();foto(u[(u.indexOf(ft)+d+u.length)%u.length])};
+const foto=n=>{ft=n;const [f,a,g]=GALERI[ft];$('#bfoto').src=`img/${f}.jpg`;$('#bfoto').alt=`${a}, ${g}`;$('#bket').textContent=`${a}, ${g}`};
 $('#mosaik').onclick=e=>{const b=e.target.closest('button');if(b){foto(+b.dataset.i);bs.showModal()}};
-$('#bkiri').onclick=()=>foto(ft-1);$('#bkanan').onclick=()=>foto(ft+1);$('#tutup').onclick=()=>bs.close();
-bs.addEventListener('click',e=>e.target==bs&&bs.close());bs.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d)foto(ft+d)});
+$('#bkiri').onclick=()=>geserFoto(-1);$('#bkanan').onclick=()=>geserFoto(1);
+if($('.saring'))$('.saring').onclick=e=>{const k=e.target.dataset.k;if(k==null)return;[...$('.saring').children].forEach(b=>b.setAttribute('aria-pressed',b==e.target));[...$('#mosaik').children].forEach(b=>b.hidden=k!==''&&b.dataset.k!==k)};
+$('#tutup').onclick=()=>bs.close();
+bs.addEventListener('click',e=>e.target==bs&&bs.close());bs.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d)geserFoto(d)});
+}
 const hd=$('header'),padat=()=>hd.classList.toggle('solid',scrollY>60);addEventListener('scroll',padat,{passive:true});padat();
 
 $('#kredit').innerHTML=KREDIT.map(k=>`<li>${LANG=='id'?k:k.replace('langit diganti','sky replaced').replace('warna diubah','colours changed').replace('dipotong','cropped')}</li>`).join('');
+document.querySelectorAll('#nav a,.peta-situs a').forEach(a=>a.pathname==location.pathname&&a.setAttribute('aria-current','page'));
 const nav=$('#nav'),mn=$('#menu'),buka=v=>mn.setAttribute('aria-expanded',nav.classList.toggle('show',v));
 mn.onclick=()=>buka();nav.onclick=e=>e.target.closest('a')&&buka(false);
 
+if($('#f')){
+// kontak.html?tujuan=turkiye langsung memilih tujuan di formulir
+const pil=['holyland','turkiye','eropa'].indexOf(new URLSearchParams(location.search).get('tujuan'));if(pil>=0)$('#tuju').selectedIndex=pil;
 $('#f').addEventListener('submit',e=>{e.preventDefault();
  const psn=t('Halo RJ, saya ingin merencanakan trip.')+'\n'+[...new FormData(e.target)].filter(x=>x[1].trim()).map(([k,v])=>`${t(k)}: ${v.trim()}`).join('\n');
  $('#pesan').textContent=psn;$('#kirim').href=wa(psn);$('#hasil').hidden=false;$('#hasil').scrollIntoView({block:'nearest'})});
 $('#f').addEventListener('input',()=>$('#hasil').hidden=true);
+}
 }
