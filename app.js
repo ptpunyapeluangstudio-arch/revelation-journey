@@ -1,36 +1,37 @@
 // Data yang paling sering diubah ada di bagian atas berkas ini.
+// Setiap teks baru perlu terjemahannya di bahasa.js.
 {
 const WA='6288213509165';
-const KAWASAN=[
+const KAWASAN=semua([
  {n:'Holyland',f:'yerusalem',a:'Matahari terbenam di atas Kota Tua Yerusalem',t:'Jejak kehidupan Yesus dan para nabi'},
  {n:'Timur Tengah',f:'petra',a:'Al-Khazneh di Petra, Yordania',t:'Padang gurun dan negeri-negeri Perjanjian Lama'},
  {n:'Asia',f:'kapadokia',a:'Balon udara di atas lembah Kapadokia, Turkiye',t:'Dari jemaat mula-mula di Asia Kecil sampai Asia Timur'},
- {n:'Eropa',f:'roma',a:'Basilika Santo Petrus di Roma saat senja',t:'Kota-kota tua dan sejarah gereja'}];
+ {n:'Eropa',f:'roma',a:'Basilika Santo Petrus di Roma saat senja',t:'Kota-kota tua dan sejarah gereja'}]);
 // nama, nama kota sekarang, ayat, isi surat, lintang, bujur, foto, teks alt
-const KOTA=[
+const KOTA=semua([
  ['Efesus','Selçuk','Wahyu 2:1–7','Diajak kembali kepada kasih yang semula.',37.94,27.34,'kota-efesus','Perpustakaan Celsus di Efesus'],
  ['Smirna','Izmir','Wahyu 2:8–11','Setia sampai mati, dan menerima mahkota kehidupan.',38.42,27.14,'smirna','Deretan tiang agora Smirna di Izmir'],
  ['Pergamus','Bergama','Wahyu 2:12–17','Bagi yang menang, manna tersembunyi dan batu putih.',39.13,27.18,'pergamus','Tiang Kuil Trajanus di Pergamus'],
  ['Tiatira','Akhisar','Wahyu 2:18–29','Berpegang pada apa yang ada sampai Tuhan datang.',38.92,27.84,'tiatira','Lengkungan batu Tiatira pada malam hari'],
  ['Sardis','Sart, dekat Salihli','Wahyu 3:1–6','Dipanggil untuk bangun dan menguatkan yang tersisa.',38.49,28.04,'sardis','Kompleks gimnasium Sardis'],
  ['Filadelfia','Alaşehir','Wahyu 3:7–13','Pintu yang terbuka, yang tidak dapat ditutup siapa pun.',38.35,28.52,'filadelfia','Reruntuhan Gereja Santo Yohanes di Filadelfia'],
- ['Laodikia','dekat Denizli','Wahyu 3:14–22','Teguran bagi yang suam-suam kuku: Aku berdiri di muka pintu dan mengetok.',37.84,29.11,'laodikia','Tiang yang rebah di Laodikia']];
-const POLAROID=[['kota-efesus','Efesus','Perpustakaan Celsus'],['sardis','Sardis','Gimnasium Sardis'],['laodikia','Laodikia','Reruntuhan Laodikia'],['pergamus','Pergamus','Kuil Trajanus']];
+ ['Laodikia','dekat Denizli','Wahyu 3:14–22','Teguran bagi yang suam-suam kuku: Aku berdiri di muka pintu dan mengetok.',37.84,29.11,'laodikia','Tiang yang rebah di Laodikia']]);
+const POLAROID=semua([['kota-efesus','Efesus','Perpustakaan Celsus'],['sardis','Sardis','Gimnasium Sardis'],['laodikia','Laodikia','Reruntuhan Laodikia'],['pergamus','Pergamus','Kuil Trajanus']]);
 // foto, judul, cerita, sumber
-const KISAH=[
+const KISAH=semua([
  ['kota-efesus','Paulus mengajar di Efesus','Selama dua tahun ia berbicara setiap hari di ruang kuliah Tiranus, sampai firman terdengar di seluruh Asia Kecil.','Kisah Para Rasul 19:9–10'],
  ['tiatira','Lidia berasal dari Tiatira','Penjual kain ungu ini membuka hati dan rumahnya di Filipi bagi Paulus.','Kisah Para Rasul 16:14–15'],
  ['smirna','Polikarpus setia di Smirna','Uskup Smirna ini mati sebagai martir pada abad kedua karena menolak menyangkal Kristus.','Tradisi gereja mula-mula'],
- ['laodikia','Surat yang dibacakan di Laodikia','Paulus meminta suratnya kepada jemaat Kolose dibacakan juga kepada jemaat Laodikia.','Kolose 4:16']];
+ ['laodikia','Surat yang dibacakan di Laodikia','Paulus meminta suratnya kepada jemaat Kolose dibacakan juga kepada jemaat Laodikia.','Kolose 4:16']]);
 // galeri: foto, nama tempat, negara (urutan menentukan posisi di mosaik)
-const GALERI=[
+const GALERI=semua([
  ['g-balon','Lembah Kapadokia','Turkiye'],['g-petra','Al-Khazneh, Petra','Yordania'],['g-pergamus','Akropolis Pergamus','Turkiye'],['g-sardis','Gimnasium Sardis','Turkiye'],
- ['g-roma','Sungai Tiber dan Basilika Santo Petrus','Roma'],['g-yerusalem','Yerusalem dari Bukit Zaitun','Holyland'],['g-efesus','Perpustakaan Celsus, Efesus','Turkiye'],['g-kapadokia','Kapadokia dari udara','Turkiye'],['g-pantheon','Pantheon saat senja','Roma'],['g-smirna','Agora Smirna, Izmir','Turkiye']];
+ ['g-roma','Sungai Tiber dan Basilika Santo Petrus','Roma'],['g-yerusalem','Yerusalem dari Bukit Zaitun','Holyland'],['g-efesus','Perpustakaan Celsus, Efesus','Turkiye'],['g-kapadokia','Kapadokia dari udara','Turkiye'],['g-pantheon','Pantheon saat senja','Roma'],['g-smirna','Agora Smirna, Izmir','Turkiye']]);
 // testimoni asli dari peserta: [cerita, nama, asal kota atau gereja, trip]
 // Contoh pengisian: ['Isi cerita peserta','Nama','Kota','Turkiye 2027']
 // Selama kosong, bagian ini menampilkan undangan berbagi cerita.
 const TESTIMONI=[];
-const UNDANGAN=[['Momen yang paling membekas','Tempat, ibadah, atau percakapan yang masih Anda ingat sampai hari ini.'],['Ayat yang terasa berbeda','Bagian Alkitab yang Anda baca dengan cara baru setelah melihat tempatnya.'],['Pesan untuk calon peserta','Hal yang ingin Anda sampaikan kepada mereka yang baru akan berangkat.']];
+const UNDANGAN=semua([['Momen yang paling membekas','Tempat, ibadah, atau percakapan yang masih Anda ingat sampai hari ini.'],['Ayat yang terasa berbeda','Bagian Alkitab yang Anda baca dengan cara baru setelah melihat tempatnya.'],['Pesan untuk calon peserta','Hal yang ingin Anda sampaikan kepada mereka yang baru akan berangkat.']]);
 const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:TR.IZ.Selcuk_Ephesus_Celsus-Library_32_3x2-R_5K.jpg">Efesus</a>: Roy Egloff, CC BY-SA 4.0, langit diganti, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Agora_of_İzmir,_July_2012.jpg">Smirna</a>: 31774, CC0, dipotong, warna diubah`,
@@ -56,7 +57,7 @@ const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:Ponte_Vittorio_Emanuele_II_San_Pietro,_Rome,_Italy.jpg">Galeri: Sungai Tiber</a>: Jebulon, CC BY-SA 3.0, dipotong`];
 const $=s=>document.querySelector(s),wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 
-$('#reg').innerHTML=KAWASAN.map(k=>`<a href="${wa(`Halo RJ, saya ingin tahu jadwal trip ${k.n}.`)}" target="_blank" rel="noopener"><img src="img/${k.f}.jpg" alt="${k.a}" loading="lazy"><h3>${k.n}</h3><p>${k.t}</p><u>Tanya jadwal</u></a>`).join('');
+$('#reg').innerHTML=KAWASAN.map(k=>`<a href="${wa(`${t('Halo RJ, saya ingin tahu jadwal trip')} ${k.n}.`)}" target="_blank" rel="noopener"><img src="img/${k.f}.jpg" alt="${k.a}" loading="lazy"><h3>${k.n}</h3><p>${k.t}</p><u>${t('Tanya jadwal')}</u></a>`).join('');
 document.querySelectorAll('[data-wa]').forEach(a=>{a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
 
 // Peta: proyeksi yang sama dengan garis pantai (Natural Earth) di index.html
@@ -67,7 +68,7 @@ $('#rute').innerHTML=`<path d="M${P[0]}${lengkung}"/>`+KOTA.map((k,i)=>`<circle 
 $('#pol').innerHTML=POLAROID.map(([f,n,a])=>`<figure><img src="img/${f}.jpg" alt="${a}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
 // Tujuh surat: kartu bertumpuk, yang terpilih di depan
 const N=KOTA.length,kt=$('#kota');let kini=0;
-kt.innerHTML=KOTA.map((k,i)=>`<article data-i="${i}"><img src="img/${k[6]}.jpg" alt="${k[7]}" loading="lazy"><div><h3>${k[0]}</h3><p>${k[3]}</p><small>${k[2]}<br>Kini ${k[1]}</small></div></article>`).join('');
+kt.innerHTML=KOTA.map((k,i)=>`<article data-i="${i}"><img src="img/${k[6]}.jpg" alt="${k[7]}" loading="lazy"><div><h3>${k[0]}</h3><p>${k[3]}</p><small>${k[2]}<br>${t('Kini')} ${k[1]}</small></div></article>`).join('');
 $('#titik').innerHTML=KOTA.map((k,i)=>`<button data-i="${i}" aria-label="${k[0]}"></button>`).join('');
 const pilih=(n,suara=true)=>{kini=(n+N)%N;[...kt.children].forEach((c,i)=>{let o=(i-kini+N)%N;if(o>N/2)o-=N;c.dataset.o=o;c.style.setProperty('--o',o);c.style.setProperty('--a',Math.abs(o));c.style.zIndex=9-Math.abs(o)});
  [...$('#titik').children].forEach((b,i)=>b.setAttribute('aria-current',i==kini));if(suara)$('#kini').textContent=`${KOTA[kini][0]}. ${KOTA[kini][3]} ${KOTA[kini][2]}.`};
@@ -80,27 +81,27 @@ kt.addEventListener('click',e=>{const c=e.target.closest('article');if(c&&!geser
 $('#titik').onclick=e=>e.target.dataset.i&&pilih(+e.target.dataset.i);
 kt.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();pilih(kini+d)}});
 pilih(0,false);
-$('#alur').innerHTML=KISAH.map(([f,n,t,y])=>`<li><img src="img/${f}.jpg" alt="" loading="lazy"><div><h3>${n}</h3><p>${t}</p><small>${y}</small></div></li>`).join('');
+$('#alur').innerHTML=KISAH.map(([f,n,c,y])=>`<li><img src="img/${f}.jpg" alt="" loading="lazy"><div><h3>${n}</h3><p>${c}</p><small>${y}</small></div></li>`).join('');
 $('#cepat').addEventListener('submit',e=>{e.preventDefault();for(const k of['tuju','waktu','orang'])$('#'+k).value=$('#c-'+k).value;$('#hasil').hidden=true;$('#rencana').scrollIntoView();$('#nama').focus({preventScroll:true})});
 // Testimoni
-const aman=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
-$('#tket').textContent=TESTIMONI.length?'Dituturkan langsung oleh mereka yang sudah berangkat.':'Pernah berangkat bersama kami? Cerita Anda bisa menguatkan calon peserta berikutnya.';
-$('#testi').innerHTML=TESTIMONI.length?TESTIMONI.map(([c,n,k,t])=>`<blockquote><p>${aman(c)}</p><footer><b>${aman(n)}</b>${aman(k)}, ${aman(t)}</footer></blockquote>`).join(''):
- UNDANGAN.map(([j,t])=>`<a href="${wa(`Halo RJ, saya ingin berbagi cerita perjalanan.\n${j}: `)}" target="_blank" rel="noopener"><h3>${j}</h3><p>${t}</p><u>Kirim cerita</u></a>`).join('');
+const aman=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
+$('#tket').textContent=t(TESTIMONI.length?'Dituturkan langsung oleh mereka yang sudah berangkat.':'Pernah berangkat bersama kami? Cerita Anda bisa menguatkan calon peserta berikutnya.');
+$('#testi').innerHTML=TESTIMONI.length?TESTIMONI.map(([c,n,k,p])=>`<blockquote><p>${aman(c)}</p><footer><b>${aman(n)}</b>${aman(k)}, ${aman(p)}</footer></blockquote>`).join(''):
+ UNDANGAN.map(([j,c])=>`<a href="${wa(`${t('Halo RJ, saya ingin berbagi cerita perjalanan.')}\n${j}: `)}" target="_blank" rel="noopener"><h3>${j}</h3><p>${c}</p><u>${t('Kirim cerita')}</u></a>`).join('');
 // Galeri
-$('#mosaik').innerHTML=GALERI.map(([f,n,g],i)=>`<button data-i="${i}" aria-label="Perbesar foto ${n}"><img src="img/${f}.jpg" alt="${n}, ${g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
+$('#mosaik').innerHTML=GALERI.map(([f,n,g],i)=>`<button data-i="${i}" aria-label="${t('Perbesar foto')} ${n}"><img src="img/${f}.jpg" alt="${n}, ${g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
 const bs=$('#besar');let ft=0;const foto=n=>{ft=(n+GALERI.length)%GALERI.length;const [f,a,g]=GALERI[ft];$('#bfoto').src=`img/${f}.jpg`;$('#bfoto').alt=`${a}, ${g}`;$('#bket').textContent=`${a}, ${g}`};
 $('#mosaik').onclick=e=>{const b=e.target.closest('button');if(b){foto(+b.dataset.i);bs.showModal()}};
 $('#bkiri').onclick=()=>foto(ft-1);$('#bkanan').onclick=()=>foto(ft+1);$('#tutup').onclick=()=>bs.close();
 bs.addEventListener('click',e=>e.target==bs&&bs.close());bs.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d)foto(ft+d)});
 const hd=$('header'),padat=()=>hd.classList.toggle('solid',scrollY>60);addEventListener('scroll',padat,{passive:true});padat();
 
-$('#kredit').innerHTML=KREDIT.map(k=>`<li>${k}</li>`).join('');
+$('#kredit').innerHTML=KREDIT.map(k=>`<li>${LANG=='id'?k:k.replace('langit diganti','sky replaced').replace('warna diubah','colours changed').replace('dipotong','cropped')}</li>`).join('');
 const nav=$('#nav'),mn=$('#menu'),buka=v=>mn.setAttribute('aria-expanded',nav.classList.toggle('show',v));
 mn.onclick=()=>buka();nav.onclick=e=>e.target.closest('a')&&buka(false);
 
 $('#f').addEventListener('submit',e=>{e.preventDefault();
- const t='Halo RJ, saya ingin merencanakan trip.\n'+[...new FormData(e.target)].filter(x=>x[1].trim()).map(([k,v])=>`${k}: ${v.trim()}`).join('\n');
- $('#pesan').textContent=t;$('#kirim').href=wa(t);$('#hasil').hidden=false;$('#hasil').scrollIntoView({block:'nearest'})});
+ const psn=t('Halo RJ, saya ingin merencanakan trip.')+'\n'+[...new FormData(e.target)].filter(x=>x[1].trim()).map(([k,v])=>`${t(k)}: ${v.trim()}`).join('\n');
+ $('#pesan').textContent=psn;$('#kirim').href=wa(psn);$('#hasil').hidden=false;$('#hasil').scrollIntoView({block:'nearest'})});
 $('#f').addEventListener('input',()=>$('#hasil').hidden=true);
 }

@@ -11,3 +11,4 @@ Situs statis tanpa proses build: `index.html`, `style.css`, `app.js`.
 - `img/latar-*.jpg`: latar tiap bagian, dibuat dari foto Wikimedia yang diwarnai navy, hitam, atau marun.
 - Foto galeri: daftar `GALERI` di `app.js`, berkas `img/g-*.jpg`. Teks Tentang: bagian `#tentang` di `index.html`.
 - Testimoni: isi daftar `TESTIMONI` di `app.js` dengan cerita asli peserta. Selama kosong, yang tampil adalah undangan berbagi cerita. FAQ: bagian `#faq` di `index.html`.
+- Bahasa: `bahasa.js` berisi terjemahan Inggris. Setiap teks Indonesia yang diubah perlu ikut diubah kuncinya di sana. Tautan langsung versi Inggris: `?lang=en`.
