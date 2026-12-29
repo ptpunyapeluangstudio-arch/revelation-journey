@@ -119,3 +119,4 @@ form,.cari{grid-template-columns:minmax(0,1fr)}.cari{grid-template-columns:1.4fr
 .reg a{padding:9px 9px 16px}.reg h3{font-size:30px}.mosaik{gap:10px;grid-auto-rows:160px}.mosaik b{font-size:18px}.kartu{grid-template-columns:minmax(0,1fr)}.tanya summary{font-size:21px;padding:15px 16px}.tanya p{padding:0 16px 18px}.mosaik span{padding:40px 12px 10px;font-size:15px}.reg p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:380px){header .brand{font-size:15px;gap:7px}header .brand img{width:34px;height:34px}#bhs{margin-right:7px}#menu{padding:0 10px}}
+@media(min-width:961px){.hero{padding-block:176px 40px}.hero .fakta{margin-top:36px}}
