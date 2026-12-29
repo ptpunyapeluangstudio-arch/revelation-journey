@@ -8,3 +8,4 @@ Situs statis tanpa proses build: `index.html`, `style.css`, `app.js`.
 - `img/hero.jpg` adalah foto Efesus yang langitnya diganti menjadi senja. Garis pantai peta dari Natural Earth (domain publik).
 - Saat website resmi tayang: hapus baris `noindex` di `index.html`.
 - Saat domain `revelation-journey.com` aktif: ganti alamat GitHub Pages di `og:url` dan `og:image` (`index.html`) ke domain itu.
+- `img/latar-*.jpg`: latar tiap bagian, dibuat dari foto Wikimedia yang diwarnai navy, hitam, atau marun.

@@ -30,9 +30,10 @@ const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:20230429_Gymnasium_at_Sardis_4.jpg">Sardis</a>: Basak, CC BY-SA 4.0, dipotong, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Alaşehir_Church_of_St._John_2.jpg">Filadelfia</a>: simonjenkins, CC BY-SA 2.0, dipotong, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Ancient_city_of_Laodicea,_2019_08.jpg">Laodikia</a>: Gargarapalvin, CC BY-SA 4.0, dipotong, warna diubah`,
- `<a href="https://commons.wikimedia.org/wiki/File:Al_Khazneh_1.jpg">Petra</a>: Rudolfo Kithera, CC0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Al_Khazneh_1.jpg">Petra</a>: Rudolfo Kithera, CC0, dipotong, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Sunset_over_Jerusalem_from_the_Mount_of_Olives_01.jpg">Yerusalem</a>: Davide Mauro, CC BY-SA 4.0, dipotong`,
- `<a href="https://commons.wikimedia.org/wiki/File:Hot_Air_Balloons_over_Cappadocia_6.jpg">Kapadokia</a>: Slyronit, CC BY-SA 4.0, dipotong`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Bergama_(Pergamon)_Antik_Kenti.jpg">Latar akropolis Pergamus</a>: Ferit Baycuman, CC BY-SA 4.0, langit diganti, warna diubah`,
+ `<a href="https://commons.wikimedia.org/wiki/File:Hot_Air_Balloons_over_Cappadocia_6.jpg">Kapadokia</a>: Slyronit, CC BY-SA 4.0, dipotong, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Rome_St.Peter%27s_Basilica_at_dusk.jpg">Roma</a>: Flickr 101165136@N07, CC BY 2.0, dipotong`];
 const $=s=>document.querySelector(s),wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 

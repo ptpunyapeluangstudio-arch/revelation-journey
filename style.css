@@ -35,8 +35,9 @@ nav{display:flex;align-items:center;gap:26px}nav a:not(.btn){text-decoration:non
 .txt>p{color:var(--soft)}
 dl{margin:22px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #ffffff38}dd{margin:0;font-weight:600;text-align:end}
 .ps{display:flex;align-items:center;gap:16px;margin-top:24px}.ps img{border-radius:50%;box-shadow:0 0 0 2px var(--ros)}.ps p{margin:0}.ps b{display:block;font:400 27px/1.2 var(--h)}
-.trip{background:linear-gradient(var(--k),var(--navy) 24%,var(--navy) 78%,var(--k))}.tujuan{background:linear-gradient(var(--k),var(--navy) 24%,var(--navy) 80%,var(--k))}
-.kisah{background:linear-gradient(var(--k),var(--m) 20%,var(--m) 82%,var(--k));padding-block:clamp(110px,13vw,180px)}.kisah .jdl p{color:#fff}.kisah h2 i{color:#ffdfe2}
+.trip,.surat,.kisah,.tujuan{background:var(--tepi),var(--foto) 50% 50%/cover;--tepi:linear-gradient(var(--k) 0,#05060b00 22%,#05060b00 80%,var(--k))}
+.trip{--foto:url(img/latar-trip.jpg)}.surat{--foto:url(img/latar-surat.jpg);--tepi:linear-gradient(var(--k) 4%,#05060b4d 34%,#05060b4d 70%,var(--k)),radial-gradient(60% 46% at 50% 56%,#8e213e8c,#8e213e00)}.tujuan{--foto:url(img/latar-tujuan.jpg)}
+.kisah{--foto:url(img/latar-kisah.jpg);padding-block:clamp(110px,13vw,180px)}.kisah .jdl p{color:#fff}.kisah h2 i{color:#ffdfe2}
 .peta{position:relative}#peta{display:block;width:100%;height:auto;overflow:visible}
 #rute path{stroke:var(--ros);stroke-width:3;stroke-dasharray:9 9}#rute circle{fill:#fff;stroke:none}#rute .hl{fill:var(--m);opacity:.9}
 #rute text{font:30px var(--h);fill:#fff;stroke:#071536;stroke-width:5;paint-order:stroke}
