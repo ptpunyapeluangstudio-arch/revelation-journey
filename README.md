@@ -4,7 +4,7 @@ Situs statis tanpa proses build: `index.html`, `style.css`, `app.js`.
 
 - Nomor WhatsApp: `WA` di `app.js`, serta tautan `wa.me` dan `tel:` di `index.html`.
 - Kawasan, tujuh kota, empat kisah, polaroid di peta, dan kredit foto: bagian atas `app.js`.
-- Tanggal dan harga trip Turkiye: `index.html` (deret fakta di pembuka, bagian `#turkiye`, pesan WhatsApp, dan meta description).
+- Tanggal keberangkatan dan harga sengaja belum ditampilkan (permintaan klien). Bila sudah siap: deret fakta di pembuka, tabel di `#turkiye`, dan FAQ di `index.html`. Urutan tujuan: Holyland, Turkiye, Eropa.
 - `img/hero.jpg` adalah foto Efesus yang langitnya diganti menjadi senja. Garis pantai peta dari Natural Earth (domain publik).
 - Saat website resmi tayang: hapus baris `noindex` di `index.html`.
 - Saat domain `revelation-journey.com` aktif: ganti alamat GitHub Pages di `og:url` dan `og:image` (`index.html`) ke domain itu.

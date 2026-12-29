@@ -3,10 +3,9 @@
 {
 const WA='6288213509165';
 const KAWASAN=semua([
- {n:'Holyland',f:'yerusalem',a:'Matahari terbenam di atas Kota Tua Yerusalem',t:'Jejak kehidupan Yesus dan para nabi'},
- {n:'Timur Tengah',f:'petra',a:'Al-Khazneh di Petra, Yordania',t:'Padang gurun dan negeri-negeri Perjanjian Lama'},
- {n:'Asia',f:'kapadokia',a:'Balon udara di atas lembah Kapadokia, Turkiye',t:'Dari jemaat mula-mula di Asia Kecil sampai Asia Timur'},
- {n:'Eropa',f:'roma',a:'Basilika Santo Petrus di Roma saat senja',t:'Kota-kota tua dan sejarah gereja'}]);
+ {n:'Holyland',f:'yerusalem',a:'Matahari terbenam di atas Kota Tua Yerusalem',t:'Tanah Perjanjian, jejak kehidupan Yesus dan para nabi'},
+ {n:'Turkiye',f:'sardis',a:'Kompleks gimnasium Sardis',t:'Menelusuri Pewahyuan 7 Gereja Mula-Mula'},
+ {n:'Eropa',f:'roma',a:'Basilika Santo Petrus di Roma saat senja',t:'Mengalami Tuhan di negara-negara indah, dalam program I SEE JESUS'}]);
 // nama, nama kota sekarang, ayat, isi surat, lintang, bujur, foto, teks alt
 const KOTA=semua([
  ['Efesus','Selçuk','Wahyu 2:1–7','Diajak kembali kepada kasih yang semula.',37.94,27.34,'kota-efesus','Perpustakaan Celsus di Efesus'],
@@ -28,7 +27,7 @@ const GALERI=semua([
  ['g-balon','Lembah Kapadokia','Turkiye'],['g-petra','Al-Khazneh, Petra','Yordania'],['g-pergamus','Akropolis Pergamus','Turkiye'],['g-sardis','Gimnasium Sardis','Turkiye'],
  ['g-roma','Sungai Tiber dan Basilika Santo Petrus','Roma'],['g-yerusalem','Yerusalem dari Bukit Zaitun','Holyland'],['g-efesus','Perpustakaan Celsus, Efesus','Turkiye'],['g-kapadokia','Kapadokia dari udara','Turkiye'],['g-pantheon','Pantheon saat senja','Roma'],['g-smirna','Agora Smirna, Izmir','Turkiye']]);
 // testimoni asli dari peserta: [cerita, nama, asal kota atau gereja, trip]
-// Contoh pengisian: ['Isi cerita peserta','Nama','Kota','Turkiye 2027']
+// Contoh pengisian: ['Isi cerita peserta','Nama','Kota','Turkiye']
 // Selama kosong, bagian ini menampilkan undangan berbagi cerita.
 const TESTIMONI=[];
 const UNDANGAN=semua([['Momen yang paling membekas','Tempat, ibadah, atau percakapan yang masih Anda ingat sampai hari ini.'],['Ayat yang terasa berbeda','Bagian Alkitab yang Anda baca dengan cara baru setelah melihat tempatnya.'],['Pesan untuk calon peserta','Hal yang ingin Anda sampaikan kepada mereka yang baru akan berangkat.']]);
