@@ -16,6 +16,12 @@ const KOTA=[
  ['Filadelfia','Alaşehir','Wahyu 3:7–13','Pintu yang terbuka, yang tidak dapat ditutup siapa pun.',38.35,28.52,'filadelfia','Reruntuhan Gereja Santo Yohanes di Filadelfia'],
  ['Laodikia','dekat Denizli','Wahyu 3:14–22','Teguran bagi yang suam-suam kuku: Aku berdiri di muka pintu dan mengetok.',37.84,29.11,'laodikia','Tiang yang rebah di Laodikia']];
 const POLAROID=[['kota-efesus','Efesus','Perpustakaan Celsus'],['sardis','Sardis','Gimnasium Sardis'],['laodikia','Laodikia','Reruntuhan Laodikia'],['pergamus','Pergamus','Kuil Trajanus']];
+// foto, judul, cerita, sumber
+const KISAH=[
+ ['kota-efesus','Paulus mengajar di Efesus','Selama dua tahun ia berbicara setiap hari di ruang kuliah Tiranus, sampai firman terdengar di seluruh Asia Kecil.','Kisah Para Rasul 19:9–10'],
+ ['tiatira','Lidia berasal dari Tiatira','Penjual kain ungu ini membuka hati dan rumahnya di Filipi bagi Paulus.','Kisah Para Rasul 16:14–15'],
+ ['smirna','Polikarpus setia di Smirna','Uskup Smirna ini mati sebagai martir pada abad kedua karena menolak menyangkal Kristus.','Tradisi gereja mula-mula'],
+ ['laodikia','Surat yang dibacakan di Laodikia','Paulus meminta suratnya kepada jemaat Kolose dibacakan juga kepada jemaat Laodikia.','Kolose 4:16']];
 const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:TR.IZ.Selcuk_Ephesus_Celsus-Library_32_3x2-R_5K.jpg">Efesus</a>: Roy Egloff, CC BY-SA 4.0, langit diganti, warna diubah`,
  `<a href="https://commons.wikimedia.org/wiki/File:Agora_of_İzmir,_July_2012.jpg">Smirna</a>: 31774, CC0, dipotong, warna diubah`,
@@ -30,10 +36,6 @@ const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:Rome_St.Peter%27s_Basilica_at_dusk.jpg">Roma</a>: Flickr 101165136@N07, CC BY 2.0, dipotong`];
 const $=s=>document.querySelector(s),wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 
-// Tepi kertas sobek: titik acak yang tetap sama setiap dimuat
-const sobek=(b,atas)=>{let r=b*7919+13;const n=()=>(r=r*16807%2147483647)/2147483647,t=[];for(let x=0;x<=100;x+=2.5)t.push(`${x}% ${(n()*7).toFixed(1)}px`);if(atas)return `polygon(${t},100% 100%,0 100%)`;
- for(let y=4;y<=96;y+=4)t.push(`calc(100% - ${(n()*5).toFixed(1)}px) ${y}%`);for(let x=100;x>=0;x-=2.5)t.push(`${x}% calc(100% - ${(n()*7).toFixed(1)}px)`);for(let y=96;y>=4;y-=4)t.push(`${(n()*5).toFixed(1)}px ${y}%`);return `polygon(${t})`};
-
 $('#reg').innerHTML=KAWASAN.map(k=>`<a href="${wa(`Halo RJ, saya ingin tahu jadwal trip ${k.n}.`)}" target="_blank" rel="noopener"><img src="img/${k.f}.jpg" alt="${k.a}" loading="lazy"><h3>${k.n}</h3><p>${k.t}</p><u>Tanya jadwal</u></a>`).join('');
 document.querySelectorAll('[data-wa]').forEach(a=>{a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
 
@@ -43,10 +45,23 @@ const lengkung=P.slice(1).map(([x,y],i)=>{const [a,b]=P[i],s=i%2?-.16:.16;return
 const LBL=[[-30,12,'end'],[-24,6,'end'],[0,-34,'middle'],[22,-10,'start'],[-8,46,'middle'],[24,4,'start'],[-26,30,'end']];
 $('#rute').innerHTML=`<path d="M${P[0]}${lengkung}"/>`+KOTA.map((k,i)=>`<circle class="hl" cx="${P[i][0]}" cy="${P[i][1]}" r="24"/><circle cx="${P[i][0]}" cy="${P[i][1]}" r="8"/><text x="${P[i][0]+LBL[i][0]}" y="${P[i][1]+LBL[i][1]}" text-anchor="${LBL[i][2]}">${k[0]}</text>`).join('');
 $('#pol').innerHTML=POLAROID.map(([f,n,a])=>`<figure><img src="img/${f}.jpg" alt="${a}" loading="lazy"><figcaption>${n}</figcaption></figure>`).join('');
-$('#kota').innerHTML=KOTA.map((k,i)=>`<article><div style="clip-path:${sobek(i+1)}"><img src="img/${k[6]}.jpg" alt="${k[7]}" loading="lazy"><div style="clip-path:${sobek(i+20,1)}"><h3>${k[0]}</h3><p>${k[3]}</p><small>${k[2]}. Kini ${k[1]}.</small></div></div></article>`).join('');
-const gs=$('#kota'),maju=d=>gs.scrollBy({left:d*(gs.firstElementChild.offsetWidth+24),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),cek=()=>{$('#kiri').disabled=gs.scrollLeft<8;$('#kanan').disabled=gs.scrollLeft>gs.scrollWidth-gs.clientWidth-8};
-$('#kiri').onclick=()=>maju(-1);$('#kanan').onclick=()=>maju(1);gs.addEventListener('scroll',cek,{passive:true});addEventListener('resize',cek);cek();
-gs.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();maju(d)}});
+// Tujuh surat: kartu bertumpuk, yang terpilih di depan
+const N=KOTA.length,kt=$('#kota');let kini=0;
+kt.innerHTML=KOTA.map((k,i)=>`<article data-i="${i}"><img src="img/${k[6]}.jpg" alt="${k[7]}" loading="lazy"><div><h3>${k[0]}</h3><p>${k[3]}</p><small>${k[2]}<br>Kini ${k[1]}</small></div></article>`).join('');
+$('#titik').innerHTML=KOTA.map((k,i)=>`<button data-i="${i}" aria-label="${k[0]}"></button>`).join('');
+const pilih=(n,suara=true)=>{kini=(n+N)%N;[...kt.children].forEach((c,i)=>{let o=(i-kini+N)%N;if(o>N/2)o-=N;c.dataset.o=o;c.style.setProperty('--o',o);c.style.setProperty('--a',Math.abs(o));c.style.zIndex=9-Math.abs(o)});
+ [...$('#titik').children].forEach((b,i)=>b.setAttribute('aria-current',i==kini));if(suara)$('#kini').textContent=`${KOTA[kini][0]}. ${KOTA[kini][3]} ${KOTA[kini][2]}.`};
+$('#kiri').onclick=()=>pilih(kini-1);$('#kanan').onclick=()=>pilih(kini+1);
+let x0=null,geser=false;
+kt.addEventListener('pointerdown',e=>{x0=e.clientX;geser=false});
+kt.addEventListener('pointerup',e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){geser=true;pilih(kini+(d<0?1:-1))}});
+kt.addEventListener('pointercancel',()=>x0=null);
+kt.addEventListener('click',e=>{const c=e.target.closest('article');if(c&&!geser)pilih(+c.dataset.i)});
+$('#titik').onclick=e=>e.target.dataset.i&&pilih(+e.target.dataset.i);
+kt.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();pilih(kini+d)}});
+pilih(0,false);
+$('#alur').innerHTML=KISAH.map(([f,n,t,y])=>`<li><img src="img/${f}.jpg" alt="" loading="lazy"><div><h3>${n}</h3><p>${t}</p><small>${y}</small></div></li>`).join('');
+$('#cepat').addEventListener('submit',e=>{e.preventDefault();for(const k of['tuju','waktu','orang'])$('#'+k).value=$('#c-'+k).value;$('#hasil').hidden=true;$('#rencana').scrollIntoView();$('#nama').focus({preventScroll:true})});
 const hd=$('header'),padat=()=>hd.classList.toggle('solid',scrollY>60);addEventListener('scroll',padat,{passive:true});padat();
 
 $('#kredit').innerHTML=KREDIT.map(k=>`<li>${k}</li>`).join('');

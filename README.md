@@ -3,7 +3,7 @@
 Situs statis tanpa proses build: `index.html`, `style.css`, `app.js`.
 
 - Nomor WhatsApp: `WA` di `app.js`, serta tautan `wa.me` dan `tel:` di `index.html`.
-- Kawasan, tujuh kota, polaroid di peta, dan kredit foto: bagian atas `app.js`.
+- Kawasan, tujuh kota, empat kisah, polaroid di peta, dan kredit foto: bagian atas `app.js`.
 - Tanggal dan harga trip Turkiye: `index.html` (deret fakta di pembuka, bagian `#turkiye`, pesan WhatsApp, dan meta description).
 - `img/hero.jpg` adalah foto Efesus yang langitnya diganti menjadi senja. Garis pantai peta dari Natural Earth (domain publik).
 - Saat website resmi tayang: hapus baris `noindex` di `index.html`.

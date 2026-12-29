@@ -29,12 +29,18 @@
 <picture><source media="(max-width:700px)" srcset="img/hero-hp.jpg"><img src="img/hero.jpg" alt="Perpustakaan Celsus di Efesus, Turkiye, dalam suasana senja" fetchpriority="high"></picture>
 <div class="w"><h1>Kisah Iman <i>Berikutnya</i> Dimulai di Sini</h1>
 <p>Partner perjalanan Anda ke Holyland, Timur Tengah, Asia, dan Eropa.</p>
-<div class="cta"><a class="btn" href="#turkiye">Lihat trip Turkiye 2027</a><a class="btn alt" href="#rencana">Rencanakan trip</a></div>
+<div class="cta"><a class="btn" href="#turkiye">Lihat trip Turkiye 2027</a></div>
 <ul class="fakta">
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><p><b>12–21 April 2027</b>Turkiye, 10 hari</p></li>
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M9.500 4.500h5M5 21V12l7-5 7 5v9zM10 21v-5a2 2 0 0 1 4 0v5"/></svg><p><b>7 gereja</b>dalam Kitab Wahyu</p></li>
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l12-4v4M16 13.500h5"/></svg><p><b>Rp32.000.000</b>minimal 30 peserta</p></li>
-</ul></div>
+</ul>
+<form class="cari" id="cepat">
+<label>Tujuan<select id="c-tuju"><option>Turkiye 7 Gereja, April 2027</option><option>Holyland</option><option>Timur Tengah</option><option>Asia</option><option>Eropa</option><option>Belum tahu, minta saran</option></select></label>
+<label>Rencana waktu<input id="c-waktu" placeholder="April 2027"></label>
+<label>Peserta<input id="c-orang" type="number" min="1" inputmode="numeric" placeholder="2"></label>
+<button class="btn">Cek jadwal</button>
+</form></div>
 </section>
 
 <section class="trip" id="turkiye"><div class="w">
@@ -55,8 +61,14 @@
 
 <section class="surat" id="gereja"><div class="w">
 <div class="jdl"><h2>Surat kepada Tujuh Jemaat</h2><p>Wahyu 2 dan 3, dibaca di kota tempat surat itu pernah diterima.</p></div>
-<div class="geser" id="kota" tabindex="0" role="region" aria-label="Tujuh surat, geser ke samping"></div>
-<div class="nav2"><button id="kiri" aria-label="Surat sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><button id="kanan" aria-label="Surat berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div>
+<div class="tumpuk" id="kota" tabindex="0" role="group" aria-roledescription="korsel" aria-label="Tujuh surat, gunakan panah kiri dan kanan"></div>
+<div class="nav2"><button id="kiri" aria-label="Surat sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><div id="titik"></div><button id="kanan" aria-label="Surat berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div>
+<p class="sr" id="kini" aria-live="polite"></p>
+</div></section>
+
+<section class="kisah" id="kisah"><div class="w">
+<div class="jdl"><h2>Kisah di Balik <i>Reruntuhan</i></h2><p>Empat cerita untuk dibaca sebelum berangkat.</p></div>
+<ol id="alur"></ol>
 </div></section>
 
 <section class="tujuan" id="tujuan"><div class="w">
