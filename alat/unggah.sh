@@ -5,6 +5,9 @@
 set -euo pipefail
 DOMAIN="${DOMAIN:-https://revelation-journey.com}"
 INDEKS=tidak   # ganti menjadi "ya" saat peluncuran resmi agar Google boleh mengindeks
+# Sidik jari SHA1 satu sertifikat FTP kedaluwarsa yang diterima sementara atas izin pemilik.
+# Kosongkan setelah hosting memperbarui sertifikatnya.
+SIDIK="${SIDIK_UJI:-}"
 PAGES=https://ptpunyapeluangstudio-arch.github.io/revelation-journey
 
 gagal(){ echo "::error::$1"; exit 1; }
@@ -26,15 +29,18 @@ echo revelation-journey > "$S/rj-situs.txt"
 
 export LFTP_PASSWORD="$FTP_PASSWORD"
 ftp(){ lftp -c "set cmd:fail-exit yes; set net:max-retries 3; set net:timeout 30; set net:reconnect-interval-base 5;
-set ftp:ssl-force yes; set ftp:ssl-protect-data yes;
+${SIDIK:+set ssl:verify-certificate/$SIDIK no;} set ftp:ssl-force yes; set ftp:ssl-protect-data yes;
 open --env-password -u \"$FTP_USERNAME\" \"ftp://$FTP_SERVER\"; $1"; }
 
 ftp "cls -1 > $T/akar" 2>"$T/galat" || {
   if grep -qi certificate "$T/galat"; then
     H="${FTP_SERVER%%:*}"; PORT="${FTP_SERVER##*:}"; [ "$PORT" != "$H" ] || PORT=21
     J=$([[ "$H" =~ ^[0-9.]+$ ]] && echo "alamat IP" || echo "nama")
-    V=$(timeout 25 openssl s_client -starttls ftp -connect "$H:$PORT" -servername "$H" -verify_hostname "$H" </dev/null 2>/dev/null | grep -m1 -i 'verify return code' | sed 's/.*code: //' || true)
-    gagal "Sertifikat server FTP ditolak (kode ${V:-tidak diketahui}; FTP_SERVER berisi $J). Isi FTP_SERVER dengan nama server dari hosting, seperti yang terlihat di alamat cPanel."
+    timeout 25 openssl s_client -starttls ftp -connect "$H:$PORT" -servername "$H" </dev/null >"$T/tls" 2>/dev/null || true
+    V=$(grep -m1 -i 'verify return code' "$T/tls" | sed 's/.*code: //' || true)
+    N=$(openssl x509 -noout -checkhost "$H" <"$T/tls" 2>/dev/null | grep -q 'does match' && echo cocok || echo "tidak cocok")
+    X=$(openssl x509 -noout -enddate -issuer -fingerprint -sha1 <"$T/tls" 2>/dev/null | tr '\n' ';' || true)
+    gagal "Sertifikat server FTP ditolak (kode ${V:-tidak diketahui}; FTP_SERVER berisi $J, $N dengan sertifikat; $X)."
   fi
   grep -qiE "login|530" "$T/galat" && gagal "Login FTP ditolak. Periksa FTP_USERNAME dan FTP_PASSWORD."
   gagal "Tidak bisa tersambung ke server FTP. Periksa FTP_SERVER."; }
