@@ -7,7 +7,7 @@ DOMAIN="${DOMAIN:-https://revelation-journey.com}"
 INDEKS=tidak   # ganti menjadi "ya" saat peluncuran resmi agar Google boleh mengindeks
 # Sidik jari SHA1 satu sertifikat FTP kedaluwarsa yang diterima sementara atas izin pemilik.
 # Kosongkan setelah hosting memperbarui sertifikatnya.
-SIDIK="${SIDIK_UJI:-}"
+SIDIK="${SIDIK_UJI:-AC:FC:2C:12:A9:84:CE:2F:3A:76:37:1F:F0:E8:6E:8B:89:D5:D6:1A}"
 PAGES=https://ptpunyapeluangstudio-arch.github.io/revelation-journey
 
 gagal(){ echo "::error::$1"; exit 1; }
