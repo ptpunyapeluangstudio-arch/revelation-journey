@@ -74,7 +74,8 @@ fi
 BEDA=""; JML=0
 while read -r _ f; do
   [ "$f" != .htaccess ] || continue
-  JML=$((JML+1)); curl -fsS --retry 2 -m 30 "$DOMAIN/$f?cek=$RANDOM" 2>/dev/null | cmp -s - "$S/$f" || BEDA="$BEDA $f"
+  JML=$((JML+1)); K=$(curl -sS --retry 2 -m 30 -o "$T/web" -w '%{http_code}' "$DOMAIN/$f?cek=$RANDOM" 2>/dev/null || true)
+  cmp -s "$T/web" "$S/$f" || BEDA="$BEDA $f (kode $K, $(stat -c %s "$T/web" 2>/dev/null) dari $(stat -c %s "$S/$f") bita, $(diff "$T/web" "$S/$f" 2>/dev/null | grep -c '^<') baris beda)"
 done < "$T/lokal"
 kode(){ curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "$1" 2>/dev/null || true; }
-echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/")."
+echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"), halaman 404 kita: $(curl -sS -m 20 "$DOMAIN/tidak-ada-xyz" 2>/dev/null | cmp -s - "$S/404.html" && echo ya || echo tidak). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/")."
