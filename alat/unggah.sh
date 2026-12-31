@@ -8,8 +8,9 @@ INDEKS=tidak   # ganti menjadi "ya" saat peluncuran resmi agar Google boleh meng
 PAGES=https://ptpunyapeluangstudio-arch.github.io/revelation-journey
 
 gagal(){ echo "::error::$1"; exit 1; }
-if [ -z "${FTP_HOST:-}" ] || [ -z "${FTP_USER:-}" ] || [ -z "${FTP_PASS:-}" ]; then
-  echo "::warning::Belum diunggah: isi dulu secret FTP_HOST, FTP_USER, dan FTP_PASS."; exit 0
+KOSONG=""; for n in FTP_HOST FTP_USER FTP_PASS; do [ -n "${!n:-}" ] || KOSONG="$KOSONG $n"; done
+if [ -n "$KOSONG" ]; then
+  echo "::warning::Belum diunggah. Secret yang masih kosong:$KOSONG. Terisi di tab Variables (salah tempat): ${SALAH_TEMPAT:-tidak ada}. FTP_FOLDER: $([ -n "${FTP_FOLDER:-}" ] && echo terisi || echo kosong)"; exit 0
 fi
 FTP_HOST="${FTP_HOST#ftp://}"; FTP_HOST="${FTP_HOST%/}"
 FOLDER="${FTP_FOLDER:-public_html}"

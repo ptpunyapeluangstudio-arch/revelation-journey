@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null
       - run: alat/unggah.sh
         env:
@@ -24,4 +24,5 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASS: ${{ secrets.FTP_PASS }}
           FTP_FOLDER: ${{ vars.FTP_FOLDER }}
+          SALAH_TEMPAT: ${{ vars.FTP_HOST && 'FTP_HOST ' || '' }}${{ vars.FTP_USER && 'FTP_USER ' || '' }}${{ vars.FTP_PASS && 'FTP_PASS' || '' }}
           TIMPA: ${{ inputs.timpa }}
