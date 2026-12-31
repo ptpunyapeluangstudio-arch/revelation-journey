@@ -68,5 +68,13 @@ ANTRE="$(kurang | grep -E '^(img|font)/' || true) $(cd "$S"; ls -- *.css *.js rj
 for _ in 1 2 3 4 5; do kirim "$ANTRE"; ANTRE=$(kurang); [ -n "$ANTRE" ] || break; done
 [ -z "$ANTRE" ] || gagal "Sebagian berkas belum terunggah utuh. Jalankan ulang."
 echo "Unggahan selesai."
-if curl -fsSL -m 30 "$DOMAIN/" 2>/dev/null | cmp -s - "$S/index.html"; then echo "::notice::$DOMAIN sudah menampilkan versi terbaru."
-else echo "::warning::Berkas sudah terunggah, tetapi $DOMAIN belum menampilkannya. Periksa DNS, SSL, cache, atau folder tujuan."; fi
+if ! curl -fsSL -m 30 "$DOMAIN/" 2>/dev/null | cmp -s - "$S/index.html"; then
+  echo "::warning::Berkas sudah terunggah, tetapi $DOMAIN belum menampilkannya. Periksa DNS, SSL, cache, atau folder tujuan."; exit 0
+fi
+BEDA=""; JML=0
+while read -r _ f; do
+  [ "$f" != .htaccess ] || continue
+  JML=$((JML+1)); curl -fsS --retry 2 -m 30 "$DOMAIN/$f?cek=$RANDOM" 2>/dev/null | cmp -s - "$S/$f" || BEDA="$BEDA $f"
+done < "$T/lokal"
+kode(){ curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "$1" 2>/dev/null || true; }
+echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/")."
