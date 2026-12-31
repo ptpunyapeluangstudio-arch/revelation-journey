@@ -1,0 +1,27 @@
+name: Unggah ke hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      timpa:
+        description: Folder tujuan sudah berisi halaman lain, tetap pasang situs ini (halaman lama diganti nama)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: unggah
+jobs:
+  unggah:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null
+      - run: alat/unggah.sh
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+          FTP_FOLDER: ${{ vars.FTP_FOLDER }}
+          TIMPA: ${{ inputs.timpa }}

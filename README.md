@@ -15,3 +15,16 @@ Situs statis tanpa proses build. `index.html` adalah beranda; halaman lain: `ten
 - Foto galeri: daftar `GALERI` di `app.js`, berkas `img/g-*.jpg`. Teks Tentang: bagian `#tentang` di `index.html`.
 - Testimoni: isi daftar `TESTIMONI` di `app.js` dengan cerita asli peserta. Selama kosong, yang tampil adalah undangan berbagi cerita. FAQ: bagian `#faq` di `index.html`.
 - Bahasa: `bahasa.js` berisi terjemahan Inggris. Setiap teks Indonesia yang diubah perlu ikut diubah kuncinya di sana. Tautan langsung versi Inggris: `?lang=en`.
+
+## Unggah ke hosting klien
+
+Setiap push ke `main` menjalankan `.github/workflows/unggah.yml`, yang mengirim situs ke hosting lewat FTPS (`alat/unggah.sh`).
+
+Isi sekali di Settings > Secrets and variables > Actions:
+
+- Secret `FTP_HOST` (nama server dari hosting), `FTP_USER`, `FTP_PASS`. Jangan pernah menulis nilainya di berkas repo.
+- Variable `FTP_FOLDER`, hanya bila foldernya bukan `public_html`. Isi `.` bila akun FTP langsung membuka folder domain.
+
+Bila folder tujuan sudah berisi halaman lain, unggahan berhenti. Untuk tetap memasang, jalankan manual (Actions > Unggah ke hosting > Run workflow) dengan pilihan timpa; `index` lama diganti nama menjadi `lama-index`. Berkas di hosting tidak pernah dihapus, jadi halaman yang dibuang dari repo harus dihapus juga di hosting.
+
+Alamat di tag `og:` otomatis diganti ke revelation-journey.com. Saat peluncuran resmi, ubah `INDEKS=tidak` menjadi `ya` di `alat/unggah.sh`.
