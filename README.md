@@ -28,3 +28,5 @@ Isi sekali di Settings > Secrets and variables > Actions:
 Bila folder tujuan sudah berisi halaman lain, unggahan berhenti. Untuk tetap memasang, jalankan manual (Actions > Unggah ke hosting > Run workflow) dengan pilihan timpa; `index` lama diganti nama menjadi `lama-index`. Berkas di hosting tidak pernah dihapus, jadi halaman yang dibuang dari repo harus dihapus juga di hosting.
 
 Alamat di tag `og:` otomatis diganti ke revelation-journey.com. Saat peluncuran resmi, ubah `INDEKS=tidak` menjadi `ya` di `alat/unggah.sh`.
+
+Pengunggah juga memasang blok aturan di `.htaccess` hosting (halaman 404 dan pengalihan ke https). Isi semula disimpan di sana sebagai `.htaccess-sebelum-rj`, dan dikembalikan otomatis bila beranda bermasalah.

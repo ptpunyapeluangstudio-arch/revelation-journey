@@ -55,7 +55,6 @@ if ! grep -qx rj-situs.txt "$T/isi" && [ -n "$LAMA" ]; then
   # berkas lama tidak dihapus, hanya diganti nama
   P=""; for f in $LAMA; do P="$P mv $f lama-$f;"; done; ftp "cd \"$FOLDER\"; $P"
 fi
-if ! grep -qx .htaccess "$T/isi"; then echo 'ErrorDocument 404 /404.html' > "$S/.htaccess"; fi
 
 # Foto dan font hanya dikirim bila ukurannya berubah; halaman, css, dan js selalu dikirim, html paling akhir.
 # Setelah itu ukuran tiap berkas dicocokkan, karena server FTP kadang memotong berkas tanpa memberi galat.
@@ -64,16 +63,47 @@ kurang(){ ftp "cd \"$FOLDER\"; cls -1 --size --block-size=1 -a . img/ font/ > $T
   awk 'NR==FNR{n=$2;sub(/^\.\//,"",n);u[n]=$1;next} u[$2]!=$1{print $2}' "$T/jauh" "$T/lokal"; }
 kirim(){ local P="cd \"$FOLDER\"; lcd $S;" f; for f in $1; do P="$P put -O $(dirname "$f") $f;"; done; ftp "$P" >/dev/null 2>&1 || true; }
 ftp "cd \"$FOLDER\"; mkdir -pf img font" >/dev/null 2>&1 || true
-ANTRE="$(kurang | grep -E '^(img|font)/' || true) $(cd "$S"; ls -- *.css *.js rj-situs.txt; [ ! -f .htaccess ] || echo .htaccess; ls -- *.html)"
+ANTRE="$(kurang | grep -E '^(img|font)/' || true) $(cd "$S"; ls -- *.css *.js rj-situs.txt; ls -- *.html)"
 for _ in 1 2 3 4 5; do kirim "$ANTRE"; ANTRE=$(kurang); [ -n "$ANTRE" ] || break; done
 [ -z "$ANTRE" ] || gagal "Sebagian berkas belum terunggah utuh. Jalankan ulang."
 echo "Unggahan selesai."
+
+# .htaccess: blok kita ditaruh di atas isi lama. Isi lama disimpan di hosting sebagai .htaccess-sebelum-rj.
+# Bila beranda tidak lagi tampil normal setelahnya, isi semula dikembalikan.
+normal(){ curl -fsSL -m 30 "$DOMAIN/?cek=$RANDOM" 2>/dev/null | cmp -s - "$S/index.html"; }
+pasang(){ ftp "cd \"$FOLDER\"; put $1 -o .htaccess; get .htaccess -o $T/balik.$2" >/dev/null 2>&1 && cmp -s "$1" "$T/balik.$2"; }
+aturan(){
+  local ADA=tidak; : > "$T/ht-lama"
+  if grep -qx .htaccess "$T/isi"; then ADA=ya; ftp "cd \"$FOLDER\"; get .htaccess -o $T/ht" >/dev/null 2>&1 || { echo "::warning::.htaccess tidak terbaca, aturan dilewati."; return; }; cp "$T/ht" "$T/ht-lama"; fi
+  { cat <<'HT'
+# MULAI Revelation Journey (diatur alat/unggah.sh, jangan diubah di sini)
+ErrorDocument 404 /404.html
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+HT
+    echo "${ATURAN_UJI:-# SELESAI Revelation Journey}"; [ -z "${ATURAN_UJI:-}" ] || echo "# SELESAI Revelation Journey"
+    sed '/^# MULAI Revelation Journey/,/^# SELESAI Revelation Journey/d' "$T/ht-lama"; } > "$T/ht-baru"
+  cmp -s "$T/ht-lama" "$T/ht-baru" && return
+  normal || { echo "::warning::Beranda belum normal, aturan .htaccess dilewati."; return; }
+  if [ $ADA = ya ] && ! grep -qx .htaccess-sebelum-rj "$T/isi"; then
+    ftp "cd \"$FOLDER\"; put $T/ht-lama -o .htaccess-sebelum-rj" >/dev/null 2>&1 || { echo "::warning::Cadangan .htaccess gagal dibuat, aturan dilewati."; return; }
+  fi
+  if pasang "$T/ht-baru" 1 && sleep 3 && normal; then echo "::notice::Aturan .htaccess terpasang."; return; fi
+  if [ $ADA = ya ]; then pasang "$T/ht-lama" 2 || pasang "$T/ht-lama" 3 || gagal ".htaccess gagal dikembalikan. Salin .htaccess-sebelum-rj menjadi .htaccess lewat cPanel."
+  else ftp "cd \"$FOLDER\"; rm .htaccess" >/dev/null 2>&1 || gagal ".htaccess gagal dibatalkan. Hapus .htaccess lewat cPanel."; fi
+  echo "::warning::Aturan .htaccess membuat situs bermasalah, jadi isi semula dikembalikan."
+}
+aturan
 if ! curl -fsSL -m 30 "$DOMAIN/" 2>/dev/null | cmp -s - "$S/index.html"; then
   echo "::warning::Berkas sudah terunggah, tetapi $DOMAIN belum menampilkannya. Periksa DNS, SSL, cache, atau folder tujuan."; exit 0
 fi
 BEDA=""; JML=0
 while read -r _ f; do
-  [ "$f" != .htaccess ] || continue
   JML=$((JML+1)); K=$(curl -sS --retry 2 -m 30 -o "$T/web" -w '%{http_code}' "$DOMAIN/$f?cek=$RANDOM" 2>/dev/null || true)
   cmp -s "$T/web" "$S/$f" || BEDA="$BEDA $f (kode $K, $(stat -c %s "$T/web" 2>/dev/null) dari $(stat -c %s "$S/$f") bita, $(diff "$T/web" "$S/$f" 2>/dev/null | grep -c '^<') baris beda)"
 done < "$T/lokal"
