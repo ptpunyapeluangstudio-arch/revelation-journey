@@ -30,7 +30,12 @@ set ftp:ssl-force yes; set ftp:ssl-protect-data yes;
 open --env-password -u \"$FTP_USERNAME\" \"ftp://$FTP_SERVER\"; $1"; }
 
 ftp "cls -1 > $T/akar" 2>"$T/galat" || {
-  grep -qi certificate "$T/galat" && gagal "Sertifikat server FTP tidak cocok. Isi FTP_SERVER dengan nama server dari hosting, bukan ftp.domain."
+  if grep -qi certificate "$T/galat"; then
+    H="${FTP_SERVER%%:*}"; PORT="${FTP_SERVER##*:}"; [ "$PORT" != "$H" ] || PORT=21
+    J=$([[ "$H" =~ ^[0-9.]+$ ]] && echo "alamat IP" || echo "nama")
+    V=$(timeout 25 openssl s_client -starttls ftp -connect "$H:$PORT" -servername "$H" -verify_hostname "$H" </dev/null 2>/dev/null | grep -m1 -i 'verify return code' | sed 's/.*code: //' || true)
+    gagal "Sertifikat server FTP ditolak (kode ${V:-tidak diketahui}; FTP_SERVER berisi $J). Isi FTP_SERVER dengan nama server dari hosting, seperti yang terlihat di alamat cPanel."
+  fi
   grep -qiE "login|530" "$T/galat" && gagal "Login FTP ditolak. Periksa FTP_USERNAME dan FTP_PASSWORD."
   gagal "Tidak bisa tersambung ke server FTP. Periksa FTP_SERVER."; }
 ftp "cd \"$FOLDER\"; cls -1a > $T/isi" 2>/dev/null || {
