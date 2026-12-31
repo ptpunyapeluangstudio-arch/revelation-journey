@@ -8,13 +8,14 @@ INDEKS=tidak   # ganti menjadi "ya" saat peluncuran resmi agar Google boleh meng
 PAGES=https://ptpunyapeluangstudio-arch.github.io/revelation-journey
 
 gagal(){ echo "::error::$1"; exit 1; }
-KOSONG=""; for n in FTP_HOST FTP_USER FTP_PASS; do [ -n "${!n:-}" ] || KOSONG="$KOSONG $n"; done
+KOSONG=""; for n in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do [ -n "${!n:-}" ] || KOSONG="$KOSONG $n"; done
 if [ -n "$KOSONG" ]; then
-  echo "::warning::Belum diunggah. Secret yang masih kosong:$KOSONG. Terisi di tab Variables (salah tempat): ${SALAH_TEMPAT:-tidak ada}. FTP_FOLDER: $([ -n "${FTP_FOLDER:-}" ] && echo terisi || echo kosong)"; exit 0
+  echo "::warning::Belum diunggah. Secret yang masih kosong:$KOSONG. FTP_DIR: $([ -n "${FTP_DIR:-}" ] && echo terisi || echo kosong)"; exit 0
 fi
-FTP_HOST="${FTP_HOST#ftp://}"; FTP_HOST="${FTP_HOST%/}"
-FOLDER="${FTP_FOLDER:-public_html}"
-case "$FTP_HOST$FTP_USER$FOLDER" in *[\"\\\;\ ]*) gagal "FTP_HOST, FTP_USER, atau FTP_FOLDER berisi spasi atau tanda yang tidak didukung.";; esac
+rapi(){ printf %s "$1" | tr -d '\r\n' | sed 's/^ *//; s/ *$//'; }
+FTP_SERVER=$(rapi "$FTP_SERVER" | sed -E 's#^[a-z]+://##; s#/.*$##; s#:20[0-9]{2}$##')
+FTP_USERNAME=$(rapi "$FTP_USERNAME"); FOLDER=$(rapi "${FTP_DIR:-}"); FOLDER="${FOLDER:-public_html}"
+case "$FTP_SERVER$FTP_USERNAME$FOLDER" in *[\"\\\;\ ]*) gagal "FTP_SERVER, FTP_USERNAME, atau FTP_DIR berisi spasi atau tanda yang tidak didukung.";; esac
 
 cd "$(dirname "$0")/.."
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; S="$T/situs"; mkdir "$S"
@@ -23,16 +24,19 @@ sed -i "s#$PAGES#$DOMAIN#g" "$S"/*.html
 [ "$INDEKS" = ya ] && sed -i '/<meta name="robots" content="noindex/d' "$S"/*.html
 echo revelation-journey > "$S/rj-situs.txt"
 
-export LFTP_PASSWORD="$FTP_PASS"
+export LFTP_PASSWORD="$FTP_PASSWORD"
 ftp(){ lftp -c "set cmd:fail-exit yes; set net:max-retries 3; set net:timeout 30; set net:reconnect-interval-base 5;
 set ftp:ssl-force yes; set ftp:ssl-protect-data yes;
-open --env-password -u \"$FTP_USER\" \"ftp://$FTP_HOST\"; $1"; }
+open --env-password -u \"$FTP_USERNAME\" \"ftp://$FTP_SERVER\"; $1"; }
 
 ftp "cls -1 > $T/akar" 2>"$T/galat" || {
-  grep -qi certificate "$T/galat" && gagal "Sertifikat server FTP tidak cocok. Isi FTP_HOST dengan nama server dari hosting, bukan ftp.domain."
-  grep -qiE "login|530" "$T/galat" && gagal "Login FTP ditolak. Periksa FTP_USER dan FTP_PASS."
-  gagal "Tidak bisa tersambung ke server FTP. Periksa FTP_HOST."; }
-ftp "cd \"$FOLDER\"; cls -1a > $T/isi" 2>/dev/null || gagal "Folder tujuan tidak ditemukan. Isi variable FTP_FOLDER dengan folder domain ini."
+  grep -qi certificate "$T/galat" && gagal "Sertifikat server FTP tidak cocok. Isi FTP_SERVER dengan nama server dari hosting, bukan ftp.domain."
+  grep -qiE "login|530" "$T/galat" && gagal "Login FTP ditolak. Periksa FTP_USERNAME dan FTP_PASSWORD."
+  gagal "Tidak bisa tersambung ke server FTP. Periksa FTP_SERVER."; }
+ftp "cd \"$FOLDER\"; cls -1a > $T/isi" 2>/dev/null || {
+  grep -qE '^public_html/?$' "$T/akar" && gagal "Folder di FTP_DIR tidak ditemukan. Akun ini membuka folder utama hosting, jadi isi FTP_DIR dengan Document Root domain, misalnya public_html."
+  gagal "Folder di FTP_DIR tidak ditemukan. Bila akun FTP langsung membuka folder domain, isi FTP_DIR dengan titik."; }
+grep -qE '^public_html/?$' "$T/isi" && gagal "FTP_DIR menunjuk folder utama hosting, bukan folder domain. Isi dengan Document Root domain, misalnya public_html."
 
 LAMA=$(grep -xE '(index|default|home)\.(html?|php)' "$T/isi" || true)
 if ! grep -qx rj-situs.txt "$T/isi" && [ -n "$LAMA" ]; then

@@ -22,8 +22,8 @@ Setiap push ke `main` menjalankan `.github/workflows/unggah.yml`, yang mengirim 
 
 Isi sekali di Settings > Secrets and variables > Actions:
 
-- Secret `FTP_HOST` (nama server dari hosting), `FTP_USER`, `FTP_PASS`. Jangan pernah menulis nilainya di berkas repo.
-- Variable `FTP_FOLDER`, hanya bila foldernya bukan `public_html`. Isi `.` bila akun FTP langsung membuka folder domain.
+- Secret `FTP_SERVER` (nama server dari hosting), `FTP_USERNAME`, `FTP_PASSWORD`. Jangan pernah menulis nilainya di berkas repo.
+- Secret `FTP_DIR`, folder tujuan (kosong berarti `public_html`). Isi `.` bila akun FTP langsung membuka folder domain.
 
 Bila folder tujuan sudah berisi halaman lain, unggahan berhenti. Untuk tetap memasang, jalankan manual (Actions > Unggah ke hosting > Run workflow) dengan pilihan timpa; `index` lama diganti nama menjadi `lama-index`. Berkas di hosting tidak pernah dihapus, jadi halaman yang dibuang dari repo harus dihapus juga di hosting.
 
