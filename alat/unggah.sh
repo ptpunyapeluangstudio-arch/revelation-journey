@@ -102,10 +102,11 @@ aturan
 if ! curl -fsSL -m 30 "$DOMAIN/" 2>/dev/null | cmp -s - "$S/index.html"; then
   echo "::warning::Berkas sudah terunggah, tetapi $DOMAIN belum menampilkannya. Periksa DNS, SSL, cache, atau folder tujuan."; exit 0
 fi
+# Dicoba sampai tiga kali, karena hosting kadang menolak permintaan yang beruntun.
 BEDA=""; JML=0
+cocok(){ KODE=$(curl -sS -m 30 -o "$T/web" -w '%{http_code}' "$DOMAIN/$1?cek=$RANDOM" 2>/dev/null) || true; cmp -s "$T/web" "$S/$1"; }
 while read -r _ f; do
-  JML=$((JML+1)); K=$(curl -sS --retry 2 -m 30 -o "$T/web" -w '%{http_code}' "$DOMAIN/$f?cek=$RANDOM" 2>/dev/null || true)
-  cmp -s "$T/web" "$S/$f" || BEDA="$BEDA $f (kode $K, $(stat -c %s "$T/web" 2>/dev/null) dari $(stat -c %s "$S/$f") bita, $(diff "$T/web" "$S/$f" 2>/dev/null | grep -c '^<') baris beda)"
+  JML=$((JML+1)); cocok "$f" || { sleep 4; cocok "$f"; } || { sleep 10; cocok "$f"; } || BEDA="$BEDA $f (kode $KODE)"
 done < "$T/lokal"
 kode(){ curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "$1" 2>/dev/null || true; }
 echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"), halaman 404 kita: $(curl -sS -m 20 "$DOMAIN/tidak-ada-xyz" 2>/dev/null | cmp -s - "$S/404.html" && echo ya || echo tidak). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/")."
