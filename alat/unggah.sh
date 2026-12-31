@@ -126,5 +126,5 @@ while read -r _ f; do
   JML=$((JML+1)); cocok "$f" || { sleep 4; cocok "$f"; } || { sleep 10; cocok "$f"; } || BEDA="$BEDA $f (kode $KODE)"
 done < "$T/lokal"
 kode(){ curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "$1" 2>/dev/null || true; }
-PHPV=$(curl -sS -m 20 "$DOMAIN/admin/" 2>/dev/null | grep -oE 'Buat akun pertama|Masuk ke dashboard|Dashboard belum siap' | head -1 || true)
+PHPV=$(curl -sS -m 20 "$DOMAIN/admin/" 2>/dev/null | grep -oE 'Kode pemasangan belum ada|Buat akun pertama|Masuk ke dashboard|Dashboard belum siap' | tail -1 || true)
 echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"), halaman 404 kita: $(curl -sS -m 20 "$DOMAIN/tidak-ada-xyz" 2>/dev/null | cmp -s - "$S/404.html" && echo ya || echo tidak). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/"). Dashboard: ${PHPV:-tidak terbuka}, halaman lewat dashboard: $(curl -sS -m 20 "$DOMAIN/" 2>/dev/null | grep -q "window.RJ=" && echo ya || echo tidak)."
