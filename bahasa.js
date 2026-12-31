@@ -66,6 +66,9 @@ const KAMUS={en:{
 'Perpustakaan Celsus':'Library of Celsus','Reruntuhan Laodikia':'Ruins of Laodicea','Kuil Trajanus':'Temple of Trajan','Perpustakaan Celsus di Efesus':'Library of Celsus in Ephesus','Deretan tiang agora Smirna di Izmir':'Columns of the agora of Smyrna in Izmir','Tiang Kuil Trajanus di Pergamus':'Columns of the Temple of Trajan in Pergamum','Lengkungan batu Tiatira pada malam hari':'Stone arches of Thyatira at night','Kompleks gimnasium Sardis':'Gymnasium complex of Sardis','Reruntuhan Gereja Santo Yohanes di Filadelfia':'Ruins of the Church of St. John in Philadelphia','Tiang yang rebah di Laodikia':'Fallen column in Laodicea',
 'Matahari terbenam di atas Kota Tua Yerusalem':'Sunset over the Old City of Jerusalem','Al-Khazneh di Petra, Yordania':'Al-Khazneh in Petra, Jordan','Balon udara di atas lembah Kapadokia, Turkiye':'Hot air balloons over the Cappadocia valley, Turkiye','Basilika Santo Petrus di Roma saat senja':"St. Peter's Basilica in Rome at dusk",
 // Halaman lain
+// Jadwal keberangkatan dari dashboard
+'Jadwal':'Departure','Keberangkatan':'Schedule','Tanggal dan biaya bisa berubah. Pastikan kepada tim kami sebelum mendaftar.':'Dates and costs may change. Please confirm with our team before registering.',
+'Pendaftaran dibuka':'Registration open','Kursi terbatas':'Limited seats','Penuh':'Full','Rute perjalanan':'Itinerary','Termasuk':'Included','Tidak termasuk':'Not included',
 "Taman Makam, Yerusalem":"The Garden Tomb, Jerusalem",
 "Rumah ibadat Kapernaum":"Synagogue of Capernaum",
 "Kuil Apolo, Korintus":"Temple of Apollo, Corinth",
@@ -280,11 +283,14 @@ const KAMUS={en:{
 }};
 // Urutan: ?lang=en di tautan, lalu pilihan terakhir pengunjung, lalu Indonesia
 const LANG=(()=>{let s=null;try{s=localStorage.getItem('bahasa')}catch{}const q=new URLSearchParams(location.search).get('lang');return [q,s,'id'].find(x=>x&&Object.hasOwn(BAHASA,x))})();
-const t=s=>{const k=KAMUS[LANG];if(!k)return s;const b=s.trim().replace(/\s+/g,' ');return k[b]?s.replace(s.trim(),()=>k[b]):s.replace(/^Wahyu (?=\d)/,'Revelation ')};
+// RJ diisi halaman.php dari dashboard; kosong bila situs dibuka tanpa dashboard
+const RJ=window.RJ||{};
+const nomorWa=s=>RJ.no?s.replaceAll('+62 882-1350-9165',RJ.luar).replaceAll('0882-1350-9165',RJ.no):s;
+const t=s=>{const b=s.trim().replace(/\s+/g,' '),r=LANG=='id'?RJ.id?.[b]:RJ.en?.[b]??KAMUS[LANG]?.[b];return nomorWa(r?s.replace(s.trim(),()=>r):LANG=='id'?s:s.replace(/^Wahyu (?=\d)/,'Revelation '))};
 const semua=x=>typeof x=='string'?t(x):Array.isArray(x)?x.map(semua):x&&typeof x=='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,semua(v)])):x;
 document.documentElement.lang=LANG;
 try{if(new URLSearchParams(location.search).get('lang')==LANG)localStorage.setItem('bahasa',LANG)}catch{}
-document.title=document.title.split(' | ').map(t).join(' | ');
+if(LANG!='id')document.title=document.title.split(' | ').map(t).join(' | ');
 if(LANG!='id'){
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  while(w.nextNode()){const n=w.currentNode;if(n.data.trim()&&n.parentNode.nodeName!='SCRIPT')n.data=t(n.data)}

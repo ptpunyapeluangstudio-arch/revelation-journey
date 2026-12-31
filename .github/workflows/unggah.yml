@@ -23,5 +23,6 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
           FTP_DIR: ${{ secrets.FTP_DIR }}
           TIMPA: ${{ inputs.timpa }}

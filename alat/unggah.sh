@@ -22,7 +22,14 @@ case "$FTP_SERVER$FTP_USERNAME$FOLDER" in *[\"\\\;\ ]*) gagal "FTP_SERVER, FTP_U
 
 cd "$(dirname "$0")/.."
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; S="$T/situs"; mkdir "$S"
-cp -r ./*.html ./*.css ./*.js img font "$S/"
+cp -r ./*.html ./*.css ./*.js img font admin "$S/"
+node alat/data.js "$S"
+rm -f "$S/admin/kunci.php"
+if [ -n "${ADMIN_KEY:-}" ]; then
+  K=$(printf %s "$ADMIN_KEY" | tr -d '\r\n' | sed 's/^ *//; s/ *$//')
+  [ ${#K} -ge 16 ] || gagal "ADMIN_KEY terlalu pendek. Pakai minimal 16 huruf dan angka acak."
+  K="$K" php -r 'echo "<?php\nreturn ", var_export(password_hash(getenv("K"), PASSWORD_BCRYPT), true), ";\n";' > "$S/admin/kunci.php"
+fi
 sed -i "s#$PAGES#$DOMAIN#g" "$S"/*.html
 [ "$INDEKS" = ya ] && sed -i '/<meta name="robots" content="noindex/d' "$S"/*.html
 echo revelation-journey > "$S/rj-situs.txt"
@@ -59,18 +66,23 @@ fi
 # Foto dan font hanya dikirim bila ukurannya berubah; halaman, css, dan js selalu dikirim, html paling akhir.
 # Setelah itu ukuran tiap berkas dicocokkan, karena server FTP kadang memotong berkas tanpa memberi galat.
 (cd "$S" && find . -type f -printf '%s %P\n' | sort -k2) > "$T/lokal"
-kurang(){ ftp "cd \"$FOLDER\"; cls -1 --size --block-size=1 -a . img/ font/ > $T/jauh" 2>/dev/null || : > "$T/jauh"
+DIR=$(cd "$S" && find . -mindepth 1 -type d -printf "%P/ " )
+kurang(){ ftp "cd \"$FOLDER\"; cls -1 --size --block-size=1 -a . $DIR > $T/jauh" 2>/dev/null || : > "$T/jauh"
   awk 'NR==FNR{n=$2;sub(/^\.\//,"",n);u[n]=$1;next} u[$2]!=$1{print $2}' "$T/jauh" "$T/lokal"; }
 kirim(){ local P="cd \"$FOLDER\"; lcd $S;" f; for f in $1; do P="$P put -O $(dirname "$f") $f;"; done; ftp "$P" >/dev/null 2>&1 || true; }
-ftp "cd \"$FOLDER\"; mkdir -pf img font" >/dev/null 2>&1 || true
-ANTRE="$(kurang | grep -E '^(img|font)/' || true) $(cd "$S"; ls -- *.css *.js rj-situs.txt; ls -- *.html)"
+ftp "cd \"$FOLDER\"; mkdir -pf $DIR" >/dev/null 2>&1 || true
+ANTRE="$(kurang | grep -E '^(img|font)/' || true) $(cd "$S"; ls -- *.css *.js rj-situs.txt; find admin -type f; ls -- *.html)"
 for _ in 1 2 3 4 5; do kirim "$ANTRE"; ANTRE=$(kurang); [ -n "$ANTRE" ] || break; done
 [ -z "$ANTRE" ] || gagal "Sebagian berkas belum terunggah utuh. Jalankan ulang."
 echo "Unggahan selesai."
 
 # .htaccess: blok kita ditaruh di atas isi lama. Isi lama disimpan di hosting sebagai .htaccess-sebelum-rj.
 # Bila beranda tidak lagi tampil normal setelahnya, isi semula dikembalikan.
-normal(){ curl -fsSL -m 30 "$DOMAIN/?cek=$RANDOM" 2>/dev/null | cmp -s - "$S/index.html"; }
+# ?asli=1 melewati dashboard dan menampilkan berkas html apa adanya.
+normal(){
+  curl -fsSL -m 30 "$DOMAIN/?asli=1&cek=$RANDOM" 2>/dev/null | cmp -s - "$S/index.html" || return 1
+  local h; for h in "" faq.html; do curl -fsSL -m 30 "$DOMAIN/$h?cek=$RANDOM" 2>/dev/null > "$T/web" && grep -q '<main id="isi">' "$T/web" && grep -q '</body></html>' "$T/web" || return 1; done
+}
 pasang(){ ftp "cd \"$FOLDER\"; put $1 -o .htaccess; get .htaccess -o $T/balik.$2" >/dev/null 2>&1 && cmp -s "$1" "$T/balik.$2"; }
 aturan(){
   local ADA=tidak; : > "$T/ht-lama"
@@ -84,6 +96,10 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteCond %{QUERY_STRING} !(^|&)asli=1
+RewriteRule ^$ admin/halaman.php?h=index [L]
+RewriteCond %{QUERY_STRING} !(^|&)asli=1
+RewriteRule ^(index|tentang|holyland|turkiye|eropa|galeri|faq|panduan|kontak|privasi)\.html$ admin/halaman.php?h=$1 [L]
 </IfModule>
 HT
     echo "${ATURAN_UJI:-# SELESAI Revelation Journey}"; [ -z "${ATURAN_UJI:-}" ] || echo "# SELESAI Revelation Journey"
@@ -99,14 +115,16 @@ HT
   echo "::warning::Aturan .htaccess membuat situs bermasalah, jadi isi semula dikembalikan."
 }
 aturan
-if ! curl -fsSL -m 30 "$DOMAIN/" 2>/dev/null | cmp -s - "$S/index.html"; then
+if ! curl -fsSL -m 30 "$DOMAIN/?asli=1" 2>/dev/null | cmp -s - "$S/index.html"; then
   echo "::warning::Berkas sudah terunggah, tetapi $DOMAIN belum menampilkannya. Periksa DNS, SSL, cache, atau folder tujuan."; exit 0
 fi
 # Dicoba sampai tiga kali, karena hosting kadang menolak permintaan yang beruntun.
 BEDA=""; JML=0
-cocok(){ KODE=$(curl -sS -m 30 -o "$T/web" -w '%{http_code}' "$DOMAIN/$1?cek=$RANDOM" 2>/dev/null) || true; cmp -s "$T/web" "$S/$1"; }
+cocok(){ KODE=$(curl -sS -m 30 -o "$T/web" -w '%{http_code}' "$DOMAIN/$1?asli=1&cek=$RANDOM" 2>/dev/null) || true; cmp -s "$T/web" "$S/$1"; }
 while read -r _ f; do
+  case "$f" in *.php) continue;; esac
   JML=$((JML+1)); cocok "$f" || { sleep 4; cocok "$f"; } || { sleep 10; cocok "$f"; } || BEDA="$BEDA $f (kode $KODE)"
 done < "$T/lokal"
 kode(){ curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "$1" 2>/dev/null || true; }
-echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"), halaman 404 kita: $(curl -sS -m 20 "$DOMAIN/tidak-ada-xyz" 2>/dev/null | cmp -s - "$S/404.html" && echo ya || echo tidak). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/")."
+PHPV=$(curl -sS -m 20 "$DOMAIN/admin/" 2>/dev/null | grep -oE 'Buat akun pertama|Masuk ke dashboard|Dashboard belum siap' | head -1 || true)
+echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"), halaman 404 kita: $(curl -sS -m 20 "$DOMAIN/tidak-ada-xyz" 2>/dev/null | cmp -s - "$S/404.html" && echo ya || echo tidak). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/"). Dashboard: ${PHPV:-tidak terbuka}, halaman lewat dashboard: $(curl -sS -m 20 "$DOMAIN/" 2>/dev/null | grep -q "window.RJ=" && echo ya || echo tidak)."

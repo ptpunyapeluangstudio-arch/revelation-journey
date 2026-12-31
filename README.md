@@ -30,3 +30,14 @@ Bila folder tujuan sudah berisi halaman lain, unggahan berhenti. Untuk tetap mem
 Alamat di tag `og:` otomatis diganti ke revelation-journey.com. Saat peluncuran resmi, ubah `INDEKS=tidak` menjadi `ya` di `alat/unggah.sh`.
 
 Pengunggah juga memasang blok aturan di `.htaccess` hosting (halaman 404 dan pengalihan ke https). Isi semula disimpan di sana sebagai `.htaccess-sebelum-rj`, dan dikembalikan otomatis bila beranda bermasalah.
+
+## Dashboard
+
+`https://revelation-journey.com/admin/` (PHP 7.4 ke atas, ekstensi GD, tanpa database). Hanya jalan di hosting, tidak di GitHub Pages.
+
+- Akun pertama dan sandi yang lupa memakai kode dari secret `ADMIN_KEY` (minimal 16 karakter). `alat/unggah.sh` hanya mengirim hash-nya.
+- Isi, akun, dan riwayat disimpan di `rj-data/` di luar `public_html`, foto di `unggahan/`. Unggahan dari repo tidak menyentuh keduanya. Cadangkan keduanya.
+- `.htaccess` mengarahkan halaman ke `admin/halaman.php`, yang memasang perubahan ke berkas html. Bila gagal, pengunjung mendapat html bawaan. Tambahkan `?asli=1` untuk melihat berkas bawaan.
+- Perubahan teks dikenali dari teks bawaannya. Kalau teks itu diubah di html, `app.js`, atau `bahasa.js`, perubahan dari dashboard untuk teks itu lepas.
+- Halaman baru harus ditambahkan ke `HALAMAN` di `admin/lib/inti.php` dan ke aturan di `alat/unggah.sh`.
+- Jadwal muncul di tanda `<!--jadwal ...-->`. `alat/data.js` membuat `admin/data/situs.json` saat mengunggah.

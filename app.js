@@ -1,7 +1,8 @@
 // Data yang paling sering diubah ada di bagian atas berkas ini.
 // Setiap teks baru perlu terjemahannya di bahasa.js.
 {
-const WA='6288213509165';
+const WA=RJ.wa||'6288213509165';
+const src=f=>f.includes('/')?f:`img/${f}.jpg`;
 const KAWASAN=semua([
  {n:'Holyland',u:'holyland.html',f:'yerusalem',a:'Matahari terbenam di atas Kota Tua Yerusalem',t:'Tanah Perjanjian, jejak kehidupan Yesus dan para nabi'},
  {n:'Turkiye',u:'turkiye.html',f:'sardis',a:'Kompleks gimnasium Sardis',t:'Menelusuri Pewahyuan 7 Gereja Mula-Mula'},
@@ -31,7 +32,7 @@ const GALERI=semua([
 // testimoni asli dari peserta: [cerita, nama, asal kota atau gereja, trip]
 // Contoh pengisian: ['Isi cerita peserta','Nama','Kota','Turkiye']
 // Selama kosong, bagian ini menampilkan undangan berbagi cerita.
-const TESTIMONI=[];
+const TESTIMONI=semua(RJ.testimoni||[]);
 const UNDANGAN=semua([['Momen yang paling membekas','Tempat, ibadah, atau percakapan yang masih Anda ingat sampai hari ini.'],['Ayat yang terasa berbeda','Bagian Alkitab yang Anda baca dengan cara baru setelah melihat tempatnya.'],['Pesan untuk calon peserta','Hal yang ingin Anda sampaikan kepada mereka yang baru akan berangkat.']]);
 const KREDIT=[
  `<a href="https://commons.wikimedia.org/wiki/File:TR.IZ.Selcuk_Ephesus_Celsus-Library_32_3x2-R_5K.jpg">Efesus</a>: Roy Egloff, CC BY-SA 4.0, langit diganti, warna diubah`,
@@ -101,23 +102,25 @@ if($('#cepat'))$('#cepat').addEventListener('submit',e=>{e.preventDefault();for(
 const aman=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
 if($('#testi')){
 $('#tket').textContent=t(TESTIMONI.length?'Dituturkan langsung oleh mereka yang sudah berangkat.':'Pernah berangkat bersama kami? Cerita Anda bisa menguatkan calon peserta berikutnya.');
-$('#testi').innerHTML=TESTIMONI.length?TESTIMONI.map(([c,n,k,p])=>`<blockquote><p>${aman(c)}</p><footer><b>${aman(n)}</b>${aman(k)}, ${aman(p)}</footer></blockquote>`).join(''):
+$('#testi').innerHTML=TESTIMONI.length?TESTIMONI.map(([c,n,k,p])=>`<blockquote><p>${aman(c)}</p><footer><b>${aman(n)}</b>${aman([k,p].filter(Boolean).join(', '))}</footer></blockquote>`).join(''):
  UNDANGAN.map(([j,c])=>`<a href="${wa(`${t('Halo RJ, saya ingin berbagi cerita perjalanan.')}\n${j}: `)}" target="_blank" rel="noopener"><h3>${j}</h3><p>${c}</p><u>${t('Kirim cerita')}</u></a>`).join('');
 }
 if($('#mosaik')){
 // Galeri
 // Beranda menampilkan sepuluh foto pertama, galeri.html menampilkan semuanya dengan saringan
-const penuh='semua' in $('#mosaik').dataset,KAW={Holyland:0,'Holy Land':0,Turkiye:1,Roma:2,Rome:2,Yunani:2,Greece:2};
-$('#mosaik').innerHTML=(penuh?GALERI:GALERI.slice(0,10)).map(([f,n,g],i)=>`<button data-i="${i}" data-k="${KAW[g]??''}" aria-label="${t('Perbesar foto')} ${n}"><img src="img/${f}.jpg" alt="${n}, ${g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
+const GAL=RJ.galeri?semua(RJ.galeri):GALERI,penuh='semua' in $('#mosaik').dataset,KAW={Holyland:0,'Holy Land':0,Turkiye:1,Roma:2,Rome:2,Yunani:2,Greece:2};
+$('#mosaik').innerHTML=(penuh?GAL:GAL.slice(0,10)).map(([f,n,g,k],i)=>`<button data-i="${i}" data-k="${k??KAW[g]??''}" aria-label="${t('Perbesar foto')} ${n}"><img src="${src(f)}" alt="${n}${g&&', '+g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
 const bs=$('#besar');let ft=0;const tampil=()=>[...$('#mosaik').children].filter(b=>!b.hidden).map(b=>+b.dataset.i);
 const geserFoto=d=>{const u=tampil();foto(u[(u.indexOf(ft)+d+u.length)%u.length])};
-const foto=n=>{ft=n;const [f,a,g]=GALERI[ft];$('#bfoto').src=`img/${f}.jpg`;$('#bfoto').alt=`${a}, ${g}`;$('#bket').textContent=`${a}, ${g}`};
+const foto=n=>{ft=n;const [f,a,g]=GAL[ft];$('#bfoto').src=src(f);$('#bfoto').alt=$('#bket').textContent=g?`${a}, ${g}`:a};
 $('#mosaik').onclick=e=>{const b=e.target.closest('button');if(b){foto(+b.dataset.i);bs.showModal()}};
 $('#bkiri').onclick=()=>geserFoto(-1);$('#bkanan').onclick=()=>geserFoto(1);
 if($('.saring'))$('.saring').onclick=e=>{const k=e.target.dataset.k;if(k==null)return;[...$('.saring').children].forEach(b=>b.setAttribute('aria-pressed',b==e.target));[...$('#mosaik').children].forEach(b=>b.hidden=k!==''&&b.dataset.k!==k)};
 $('#tutup').onclick=()=>bs.close();
 bs.addEventListener('click',e=>e.target==bs&&bs.close());bs.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d)geserFoto(d)});
 }
+// Foto kartu yang diganti lewat dashboard
+if(RJ.foto)document.querySelectorAll('main img').forEach(i=>{if(i.closest('#mosaik'))return;const f=RJ.foto[i.getAttribute('src')];if(f)i.src=f});
 const hd=$('header'),padat=()=>hd.classList.toggle('solid',scrollY>60);addEventListener('scroll',padat,{passive:true});padat();
 
 $('#kredit').innerHTML=KREDIT.map(k=>`<li>${LANG=='id'?k:k.replace('langit diganti','sky replaced').replace('warna diubah','colours changed').replace('dipotong','cropped').replace('domain publik','public domain')}</li>`).join('');
