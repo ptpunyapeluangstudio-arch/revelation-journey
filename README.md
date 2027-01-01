@@ -41,3 +41,11 @@ Pengunggah juga memasang blok aturan di `.htaccess` hosting (halaman 404 dan pen
 - Perubahan teks dikenali dari teks bawaannya. Kalau teks itu diubah di html, `app.js`, atau `bahasa.js`, perubahan dari dashboard untuk teks itu lepas.
 - Halaman baru harus ditambahkan ke `HALAMAN` di `admin/lib/inti.php` dan ke aturan di `alat/unggah.sh`.
 - Jadwal muncul di tanda `<!--jadwal ...-->`. `alat/data.js` membuat `admin/data/situs.json` saat mengunggah.
+
+## Kecepatan dan SEO
+
+- Setelah menambah atau mengganti foto di `img/`, jalankan `python3 alat/foto.py` untuk membuat versi AVIF dan versi kecil `-640`. Halaman tetap menulis `.jpg`; `.htaccess` memilihkan versi ringannya.
+- Foto dari dashboard otomatis dibuatkan versi ringan.
+- `?lang=en` diterjemahkan di server, sehingga Google bisa membaca versi Inggris. Judul dan uraian Inggris ada di bagian akhir `bahasa.js`.
+- Halaman baru juga perlu ditambahkan ke `sitemap.xml`.
+- `alat/ukur.sh` mengukur situs yang tayang setelah setiap unggahan. Hasilnya ada di catatan Actions.

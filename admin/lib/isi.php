@@ -53,12 +53,68 @@ function terap(string $html, array $teks, array $foto): string
                 $b = $teks[kunci_teks($m[1])]['id'] ?? '';
                 return $b !== '' ? ' alt="' . h($b) . '"' : $m[0];
             }, $s);
-            $p[$i] = preg_replace_callback('~((?:src|srcset)="|url\()(img/[a-z0-9-]+\.(?:jpg|png))(?:\?v=\d+)?~', function ($m) use ($foto) {
-                return isset($foto[$m[2]]) ? $m[1] . $foto[$m[2]] : $m[0];
+            $p[$i] = preg_replace_callback('~((?:src|srcset|href)="|url\(|, )(img/[a-z0-9-]+?)(-640)?(\.(?:jpg|png))(?:\?v=\d+)?~', function ($m) use ($foto) {
+                $f = $foto[$m[2] . $m[4]] ?? '';
+                return $f !== '' ? $m[1] . ($m[3] ? str_replace('.jpg', '-640.jpg', $f) : $f) : $m[0];
             }, $s);
         }
     }
     return implode('', $p);
+}
+
+/** Menerjemahkan seluruh halaman untuk alamat ?lang=en, supaya Google membaca versi Inggrisnya. */
+function terjemah(string $html, array $en): string
+{
+    $t = function (string $s) use ($en) {
+        $k = kunci_teks($s);
+        return $en[$k] ?? preg_replace('/^Wahyu (?=\d)/u', 'Revelation ', $k);
+    };
+    $p = potong($html);
+    foreach ($p as $i => $s) {
+        if ($i % 2 === 0) {
+            if (trim($s) === '') continue;
+            $b = ($p[$i - 1] ?? '') === '<title>' ? implode(' | ', array_map($t, explode(' | ', $s))) : $t($s);
+            if ($b !== kunci_teks($s)) $p[$i] = preg_replace_callback('/^(\s*)(.*?)(\s*)$/su', function ($m) use ($b) { return $m[1] . h($b) . $m[3]; }, $s);
+        } elseif ($s[1] !== '!' && strncmp($s, '<svg', 4) && strncmp($s, '<script', 7)) {
+            $p[$i] = preg_replace_callback('/ (alt|placeholder|aria-label|data-wa)="([^"]+)"/', function ($m) use ($t) { return " $m[1]=\"" . h($t($m[2])) . '"'; }, $s);
+            if (preg_match('~^<meta (name="description"|property="og:(title|description)")~', $s)) $p[$i] = preg_replace_callback('/content="([^"]*)"/', function ($m) use ($t) { return 'content="' . h(implode(' | ', array_map($t, explode(' | ', $m[1])))) . '"'; }, $s);
+        }
+    }
+    $html = implode('', $p);
+    $html = preg_replace('~(<html lang=")id"~', '$1en"', $html, 1);
+    $html = preg_replace('~(<link rel="canonical" href="[^"?]*)"~', '$1?lang=en"', $html, 1);
+    $html = preg_replace('~(<meta property="og:url" content="[^"?]*)"~', '$1?lang=en"', $html, 1);
+    return str_replace('content="id_ID"', 'content="en_US"', $html);
+}
+
+/** Data terstruktur untuk mesin pencari (schema.org), dari isi yang memang tampil di halaman. */
+function data_google(string $hal, string $html, array $s, string $bhs): string
+{
+    $dasar = 'https://revelation-journey.com/';
+    $q = $bhs === 'en' ? '?lang=en' : '';
+    $wa = !empty($s['wa']) ? $s['wa'] : WA_AWAL;
+    $org = ['@type' => 'TravelAgency', '@id' => $dasar . '#rj', 'name' => 'Revelation Journey', 'url' => $dasar, 'logo' => $dasar . 'img/logo.png', 'image' => $dasar . 'img/og.jpg', 'telephone' => "+$wa", 'founder' => ['@type' => 'Person', 'name' => 'Ps Ralf Dolf']];
+    if (!empty($s['email'])) $org['email'] = $s['email'];
+    if (!empty($s['alamat'])) $org['address'] = $s['alamat'];
+    $sos = array_values(array_filter(array_intersect_key($s, SOSIAL)));
+    if ($sos) $org['sameAs'] = $sos;
+    $g = [];
+    if ($hal === 'index') {
+        $g[] = $org;
+        $g[] = ['@type' => 'WebSite', 'name' => 'Revelation Journey', 'url' => $dasar, 'inLanguage' => ['id', 'en'], 'publisher' => ['@id' => $dasar . '#rj']];
+    } else {
+        preg_match('~<nav class="remah".*?<a [^>]*>(.*?)</a>.*<span>(.*?)</span></nav>~s', $html, $m);
+        if ($m) $g[] = ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => kunci_teks($m[1]), 'item' => $dasar . $q],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => kunci_teks($m[2]), 'item' => "$dasar$hal.html$q"]]];
+        if ($hal === 'kontak' || $hal === 'tentang') $g[] = $org;
+    }
+    if ($hal === 'faq' && preg_match_all('~<summary>(.*?)</summary><p>(.*?)</p>~s', belah($html)[1], $m, PREG_SET_ORDER)) {
+        $g[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(function ($x) {
+            return ['@type' => 'Question', 'name' => kunci_teks(strip_tags($x[1])), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => kunci_teks(strip_tags($x[2]))]];
+        }, $m)];
+    }
+    return $g ? '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@graph' => $g], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR) . "</script>\n" : '';
 }
 
 /** Semua teks dan foto yang bisa diubah di satu halaman, dikelompokkan per bagian. */
@@ -311,7 +367,7 @@ function nomor(string $wa): array
     return [$s, '+62 ' . substr($s, 1)];
 }
 
-function susun(string $hal): string
+function susun(string $hal, string $bhs = 'id'): string
 {
     $d = baca('isi', ISI_KOSONG);
     [$a, $m, $z] = belah(sumber($hal));
@@ -330,7 +386,7 @@ function susun(string $hal): string
         if (isset($t['id'])) $en[$t['id']] = $e;
     }
     $m = terap($m, $d['teks'][$hal] ?? [], $d['foto'][$hal] ?? []);
-    $a = terap($a, $d['teks']['bersama'] ?? [], []);
+    $a = terap($a, $d['teks']['bersama'] ?? [], $d['foto'][$hal] ?? []);
     $z = terap($z, $d['teks']['bersama'] ?? [], []);
 
     $m = preg_replace_callback('~<!--jadwal ([a-z]+)-->\n?~', function ($x) use ($d, &$en) { return jadwal_html($d['jadwal'], $x[1], $en); }, $m);
@@ -350,7 +406,8 @@ function susun(string $hal): string
         }
     }
 
-    if ($seo) {
+    // Judul dan uraian dari dashboard hanya berbahasa Indonesia
+    if ($seo && $bhs === 'id') {
         $lama = seo($hal);
         foreach (['@judul' => ['~(<title>).*?(</title>)~s', '~(<meta property="og:title" content=")[^"]*(")~'], '@uraian' => ['~(<meta name="description" content=")[^"]*(")~', '~(<meta property="og:description" content=")[^"]*(")~']] as $k => $pola) {
             if (isset($seo[$k])) $a = preg_replace_callback($pola, function ($x) use ($seo, $k) { return $x[1] . h($seo[$k]) . $x[2]; }, $a);
@@ -386,11 +443,13 @@ function susun(string $hal): string
     if ($lagi) $z = preg_replace_callback('~(<p>WhatsApp <a [^>]*>[^<]*</a></p>)~', function ($x) use ($lagi) { return $x[1] . $lagi; }, $z, 1);
 
     $html = $a . $m . $z;
+    if ($bhs === 'en') $html = terjemah($html, $en + $kamus);
     if (!empty($s['wa']) && $s['wa'] !== WA_AWAL) {
         [$lokal, $luar] = nomor($s['wa']);
         $rj += ['wa' => $s['wa'], 'no' => $lokal, 'luar' => $luar];
-        $html = str_replace([WA_AWAL, '0882-1350-9165'], [$s['wa'], $lokal], $html);
+        $html = str_replace([WA_AWAL, '+62 882-1350-9165', '0882-1350-9165'], [$s['wa'], $luar, $lokal], $html);
     }
+    $html = str_replace('</head>', data_google($hal, $html, $s, $bhs) . '</head>', $html);
     $js = '<script>window.RJ=' . json_encode($rj, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_THROW_ON_ERROR) . "</script>\n";
     $p = strpos($html, '<script src="bahasa.js');
     if ($p === false) throw new Masalah('bahasa.js tidak ditemukan di halaman.', 500);

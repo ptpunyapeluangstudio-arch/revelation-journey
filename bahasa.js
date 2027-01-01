@@ -280,6 +280,27 @@ const KAMUS={en:{
 "Isi lengkap ketujuh surat":"What each letter says",
 "Halaman":"Pages",
 "Kenali kami lebih dekat":"Get to know us",
+// Judul dan uraian untuk Google
+"Tour Rohani Holyland, Turkiye, Eropa":"Spiritual Tours to the Holy Land, Turkiye, Europe",
+"Revelation Journey, partner perjalanan rohani Anda ke Holyland, Turkiye 7 Gereja Mula-Mula, dan Eropa bersama Ps Ralf Dolf. Tanyakan jadwal lewat WhatsApp.":"Revelation Journey is your partner for spiritual trips to the Holy Land, the 7 Early Churches in Turkiye, and Europe with Ps Ralf Dolf. Ask for dates on WhatsApp.",
+"Tentang Kami":"About Us",
+"Mengenal Revelation Journey, partner perjalanan rohani ke Holyland, Turkiye, dan Eropa. Baca arti namanya dari Amsal 29:18 dan kenali founder kami, Ps Ralf Dolf.":"Meet Revelation Journey, a partner for spiritual trips to the Holy Land, Turkiye, and Europe. Read the meaning of our name from Proverbs 29:18 and meet our founder, Ps Ralf Dolf.",
+"Tour Holyland, Tanah Perjanjian":"Holy Land Tour",
+"Tour Holyland bersama Revelation Journey. Kenali Yerusalem, Betlehem, Nazaret, Galilea, dan Sungai Yordan lewat kisah Alkitab, lalu tanyakan jadwalnya.":"Visit the Holy Land with Revelation Journey. Discover Jerusalem, Bethlehem, Nazareth, Galilee, and the Jordan River through the Bible, then ask for dates.",
+"Tour Turkiye 7 Gereja Mula-Mula":"Turkiye Tour: 7 Early Churches",
+"Tour Turkiye 10 hari menelusuri 7 Gereja Mula-Mula dalam Kitab Wahyu: Efesus, Smirna, Pergamus, Tiatira, Sardis, Filadelfia, dan Laodikia.":"A 10-day Turkiye tour of the 7 Churches of Revelation: Ephesus, Smyrna, Pergamum, Thyatira, Sardis, Philadelphia, and Laodicea.",
+"Tour Rohani Eropa, I SEE JESUS":"Europe Spiritual Tour, I SEE JESUS",
+"Program I SEE JESUS dari Revelation Journey mengajak Anda mengalami Tuhan di negara-negara indah di Eropa. Tanyakan tujuan dan jadwalnya kepada tim kami.":"The I SEE JESUS program by Revelation Journey invites you to experience God in the beautiful countries of Europe. Ask our team about destinations and dates.",
+"Galeri Foto Holyland, Turkiye, Eropa":"Photo Gallery: Holy Land, Turkiye, Europe",
+"Lihat foto tempat-tempat dalam kisah Alkitab: Yerusalem, Betlehem, Galilea, Efesus, Pergamus, Kapadokia, Korintus, Atena, dan Roma.":"See photos of places from the Bible: Jerusalem, Bethlehem, Galilee, Ephesus, Pergamum, Cappadocia, Corinth, Athens, and Rome.",
+"Tanya Jawab Trip Rohani":"Spiritual Trip Questions and Answers",
+"Jawaban atas pertanyaan yang sering diajukan tentang trip Holyland, Turkiye, dan Eropa: jadwal, biaya, pendaftaran, peserta, paspor, dan persiapan.":"Answers to common questions about our Holy Land, Turkiye, and Europe trips: dates, costs, registration, group size, passports, and preparation.",
+"Panduan Persiapan Trip Rohani":"Spiritual Trip Preparation Guide",
+"Panduan persiapan trip rohani: dokumen perjalanan, kesehatan, pakaian, barang bawaan, dan bacaan Alkitab sebelum berangkat ke Holyland, Turkiye, atau Eropa.":"How to prepare for a spiritual trip: travel documents, health, clothing, packing, and Bible reading before you leave for the Holy Land, Turkiye, or Europe.",
+"Kontak dan Pendaftaran Trip":"Contact and Trip Registration",
+"Hubungi Halo RJ lewat WhatsApp 0882-1350-9165 atau isi formulir untuk merencanakan trip Holyland, Turkiye, atau Eropa bersama gereja dan keluarga.":"Message Halo RJ on WhatsApp at +62 882-1350-9165 or fill in the form to plan a Holy Land, Turkiye, or Europe trip with your church or family.",
+"Kebijakan Privasi":"Privacy Policy",
+"Cara website Revelation Journey memperlakukan data pengunjung, formulir, dan pesan WhatsApp yang Anda kirimkan kepada tim kami.":"How the Revelation Journey website treats visitor data, forms, and the WhatsApp messages you send to our team.",
 }};
 // Urutan: ?lang=en di tautan, lalu pilihan terakhir pengunjung, lalu Indonesia
 const LANG=(()=>{let s=null;try{s=localStorage.getItem('bahasa')}catch{}const q=new URLSearchParams(location.search).get('lang');return [q,s,'id'].find(x=>x&&Object.hasOwn(BAHASA,x))})();

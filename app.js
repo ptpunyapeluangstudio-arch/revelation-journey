@@ -3,6 +3,8 @@
 {
 const WA=RJ.wa||'6288213509165';
 const src=f=>f.includes('/')?f:`img/${f}.jpg`;
+// Foto galeri punya versi kecil berakhiran -640 (alat/foto.py, atau dibuat saat diunggah lewat dashboard)
+const kecil=f=>/^(img\/[gt]-|unggahan\/).*\.jpg$/.test(src(f))?` srcset="${src(f)} ${src(f).startsWith('u')?1800:src(f)[4]=='t'?1200:960}w, ${src(f).replace('.jpg','-640.jpg')} 640w" sizes="(max-width:960px) 92vw, 50vw"`:'';
 const KAWASAN=semua([
  {n:'Holyland',u:'holyland.html',f:'yerusalem',a:'Matahari terbenam di atas Kota Tua Yerusalem',t:'Tanah Perjanjian, jejak kehidupan Yesus dan para nabi'},
  {n:'Turkiye',u:'turkiye.html',f:'sardis',a:'Kompleks gimnasium Sardis',t:'Menelusuri Pewahyuan 7 Gereja Mula-Mula'},
@@ -109,7 +111,7 @@ if($('#mosaik')){
 // Galeri
 // Beranda menampilkan sepuluh foto pertama, galeri.html menampilkan semuanya dengan saringan
 const GAL=RJ.galeri?semua(RJ.galeri):GALERI,penuh='semua' in $('#mosaik').dataset,KAW={Holyland:0,'Holy Land':0,Turkiye:1,Roma:2,Rome:2,Yunani:2,Greece:2};
-$('#mosaik').innerHTML=(penuh?GAL:GAL.slice(0,10)).map(([f,n,g,k],i)=>`<button data-i="${i}" data-k="${k??KAW[g]??''}" aria-label="${t('Perbesar foto')} ${n}"><img src="${src(f)}" alt="${n}${g&&', '+g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
+$('#mosaik').innerHTML=(penuh?GAL:GAL.slice(0,10)).map(([f,n,g,k],i)=>`<button data-i="${i}" data-k="${k??KAW[g]??''}" aria-label="${t('Perbesar foto')} ${n}"><img src="${src(f)}"${kecil(f)} alt="${n}${g&&', '+g}" loading="lazy"><span><b>${n}</b>${g}</span></button>`).join('');
 const bs=$('#besar');let ft=0;const tampil=()=>[...$('#mosaik').children].filter(b=>!b.hidden).map(b=>+b.dataset.i);
 const geserFoto=d=>{const u=tampil();foto(u[(u.indexOf(ft)+d+u.length)%u.length])};
 const foto=n=>{ft=n;const [f,a,g]=GAL[ft];$('#bfoto').src=src(f);$('#bfoto').alt=$('#bket').textContent=g?`${a}, ${g}`:a};
@@ -121,6 +123,8 @@ bs.addEventListener('click',e=>e.target==bs&&bs.close());bs.addEventListener('ke
 }
 // Foto kartu yang diganti lewat dashboard
 if(RJ.foto)document.querySelectorAll('main img').forEach(i=>{if(i.closest('#mosaik'))return;const f=RJ.foto[i.getAttribute('src')];if(f)i.src=f});
+// Latar foto diunduh saat bagiannya hampir terlihat
+const lt=document.querySelectorAll('.trip,.surat,.kisah,.tujuan,.testi,.faq,.plan,.ajak'),pg=new IntersectionObserver(x=>x.forEach(e=>{if(e.isIntersecting){e.target.classList.add('dekat');pg.unobserve(e.target)}}),{rootMargin:'600px 0px'});lt.forEach(e=>pg.observe(e));
 const hd=$('header'),padat=()=>hd.classList.toggle('solid',scrollY>60);addEventListener('scroll',padat,{passive:true});padat();
 
 $('#kredit').innerHTML=KREDIT.map(k=>`<li>${LANG=='id'?k:k.replace('langit diganti','sky replaced').replace('warna diubah','colours changed').replace('dipotong','cropped').replace('domain publik','public domain')}</li>`).join('');

@@ -22,7 +22,7 @@ case "$FTP_SERVER$FTP_USERNAME$FOLDER" in *[\"\\\;\ ]*) gagal "FTP_SERVER, FTP_U
 
 cd "$(dirname "$0")/.."
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; S="$T/situs"; mkdir "$S"
-cp -r ./*.html ./*.css ./*.js img font admin "$S/"
+cp -r ./*.html ./*.css ./*.js robots.txt sitemap.xml img font admin "$S/"
 node alat/data.js "$S"
 rm -f "$S/admin/kunci.php"
 if [ -n "${ADMIN_KEY:-}" ]; then
@@ -31,6 +31,8 @@ if [ -n "${ADMIN_KEY:-}" ]; then
   K="$K" php -r 'echo "<?php\nreturn ", var_export(password_hash(getenv("K"), PASSWORD_BCRYPT), true), ";\n";' > "$S/admin/kunci.php"
 fi
 sed -i "s#$PAGES#$DOMAIN#g" "$S"/*.html
+# Nomor versi css dan js mengikuti isinya, jadi peramban boleh menyimpannya lama
+for f in style.css bahasa.js app.js; do sed -i "s#$f?v=[0-9a-z]*#$f?v=$(md5sum < "$S/$f" | cut -c1-8)#g" "$S"/*.html; done
 [ "$INDEKS" = ya ] && sed -i '/<meta name="robots" content="noindex/d' "$S"/*.html
 echo revelation-journey > "$S/rj-situs.txt"
 
@@ -71,7 +73,7 @@ kurang(){ ftp "cd \"$FOLDER\"; cls -1 --size --block-size=1 -a . $DIR > $T/jauh"
   awk 'NR==FNR{n=$2;sub(/^\.\//,"",n);u[n]=$1;next} u[$2]!=$1{print $2}' "$T/jauh" "$T/lokal"; }
 kirim(){ local P="cd \"$FOLDER\"; lcd $S;" f; for f in $1; do P="$P put -O $(dirname "$f") $f;"; done; ftp "$P" >/dev/null 2>&1 || true; }
 ftp "cd \"$FOLDER\"; mkdir -pf $DIR" >/dev/null 2>&1 || true
-ANTRE="$(kurang | grep -E '^(img|font)/' || true) $(cd "$S"; ls -- *.css *.js rj-situs.txt; find admin -type f; ls -- *.html)"
+ANTRE="$(kurang | grep -E '^(img|font)/' || true) $(cd "$S"; ls -- *.css *.js robots.txt sitemap.xml rj-situs.txt; find admin -type f; ls -- *.html)"
 for _ in 1 2 3 4 5; do kirim "$ANTRE"; ANTRE=$(kurang); [ -n "$ANTRE" ] || break; done
 [ -z "$ANTRE" ] || gagal "Sebagian berkas belum terunggah utuh. Jalankan ulang."
 echo "Unggahan selesai."
@@ -96,10 +98,38 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^((?:img|unggahan)/.+)-640\.jpg$ $1.jpg
+RewriteCond %{HTTP_ACCEPT} image/avif
+RewriteCond %{REQUEST_FILENAME} ^(.+)\.(jpg|png)$
+RewriteCond %1.avif -f
+RewriteRule ^((?:img|unggahan)/.+)\.(jpg|png)$ $1.avif [L]
+RewriteCond %{HTTP_ACCEPT} image/webp
+RewriteCond %{REQUEST_FILENAME} ^(.+)\.(jpg|png)$
+RewriteCond %1.webp -f
+RewriteRule ^((?:img|unggahan)/.+)\.(jpg|png)$ $1.webp [L]
 RewriteCond %{QUERY_STRING} !(^|&)asli=1
-RewriteRule ^$ admin/halaman.php?h=index [L]
+RewriteRule ^$ admin/halaman.php?h=index [L,QSA]
 RewriteCond %{QUERY_STRING} !(^|&)asli=1
-RewriteRule ^(index|tentang|holyland|turkiye|eropa|galeri|faq|panduan|kontak|privasi)\.html$ admin/halaman.php?h=$1 [L]
+RewriteRule ^(index|tentang|holyland|turkiye|eropa|galeri|faq|panduan|kontak|privasi)\.html$ admin/halaman.php?h=$1 [L,QSA]
+</IfModule>
+AddType image/avif .avif
+AddType image/webp .webp
+AddType font/woff2 .woff2
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options nosniff
+<FilesMatch "\.(css|js|woff2)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.(jpg|png|avif|webp)$">
+Header set Cache-Control "public, max-age=2592000"
+Header append Vary Accept
+</FilesMatch>
 </IfModule>
 HT
     echo "${ATURAN_UJI:-# SELESAI Revelation Journey}"; [ -z "${ATURAN_UJI:-}" ] || echo "# SELESAI Revelation Journey"
@@ -127,4 +157,4 @@ while read -r _ f; do
 done < "$T/lokal"
 kode(){ curl -sS -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "$1" 2>/dev/null || true; }
 PHPV=$(curl -sS -m 20 "$DOMAIN/admin/" 2>/dev/null | grep -oE 'Kode pemasangan belum ada|Buat akun pertama|Masuk ke dashboard|Dashboard belum siap' | tail -1 || true)
-echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"), halaman 404 kita: $(curl -sS -m 20 "$DOMAIN/tidak-ada-xyz" 2>/dev/null | cmp -s - "$S/404.html" && echo ya || echo tidak). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/"). Dashboard: ${PHPV:-tidak terbuka}, halaman lewat dashboard: $(curl -sS -m 20 "$DOMAIN/" 2>/dev/null | grep -q "window.RJ=" && echo ya || echo tidak)."
+echo "::notice::$DOMAIN: $JML berkas diperiksa, berbeda:${BEDA:- tidak ada}. Alamat salah: $(kode "$DOMAIN/tidak-ada-xyz"), halaman 404 kita: $(curl -sS -m 20 "$DOMAIN/tidak-ada-xyz" 2>/dev/null | cmp -s - "$S/404.html" && echo ya || echo tidak). http: $(kode "${DOMAIN/https:/http:}/"). www: $(kode "${DOMAIN/\/\////www.}/"). Dashboard: ${PHPV:-tidak terbuka}, foto ringkas: $(curl -sS -m 20 -o /dev/null -H "Accept: image/avif" -w "%{content_type}" "$DOMAIN/img/hero.jpg?cek=$RANDOM" 2>/dev/null || true), kompresi: $(curl -sS -m 20 -D- -o /dev/null -H "Accept-Encoding: gzip, br" "$DOMAIN/" 2>/dev/null | tr -d "\r" | sed -n "s/^content-encoding: //Ip"), sitemap: $(kode "$DOMAIN/sitemap.xml"), halaman lewat dashboard: $(curl -sS -m 20 "$DOMAIN/" 2>/dev/null | grep -q "window.RJ=" && echo ya || echo tidak)."

@@ -31,7 +31,24 @@ function simpan_foto(array $f): string
     $n = 'unggahan/' . (substr($n, 0, 40) ?: 'foto') . '-' . bin2hex(random_bytes(4)) . '.jpg';
     if (!imagejpeg($b, akar() . "/$n", 80)) throw new Masalah('Foto tidak bisa disimpan di hosting.', 500);
     @chmod(akar() . "/$n", 0644);
+    versi_ringan($b, akar() . '/' . substr($n, 0, -4));
     return $n;
+}
+
+/** Versi kecil (-640) dan WebP supaya halaman cepat. Kalau gagal, .htaccess memakai foto aslinya. */
+function versi_ringan($b, string $dasar): void
+{
+    $webp = function_exists('imagewebp');
+    if ($webp) @imagewebp($b, "$dasar.webp", 74);
+    if (imagesx($b) > 640) {
+        $t = (int) round(imagesy($b) * 640 / imagesx($b));
+        $k = imagecreatetruecolor(640, $t);
+        imagecopyresampled($k, $b, 0, 0, 0, 0, 640, $t, imagesx($b), imagesy($b));
+        @imagejpeg($k, "$dasar-640.jpg", 78);
+        if ($webp) @imagewebp($k, "$dasar-640.webp", 74);
+    }
+    // Versi yang rusak atau malah lebih besar dari JPG-nya dibuang
+    foreach (['', '-640'] as $x) if (is_file("$dasar$x.webp") && (filesize("$dasar$x.webp") < 100 || filesize("$dasar$x.webp") >= (int) @filesize("$dasar$x.jpg"))) @unlink("$dasar$x.webp");
 }
 
 function foto_benar($p): string
@@ -44,7 +61,7 @@ function daftar_foto(): array
 {
     $isi = json_encode(baca('isi', ISI_KOSONG), JSON_UNESCAPED_SLASHES);
     $d = [];
-    foreach (glob(akar() . '/unggahan/*.jpg') ?: [] as $f) $d[filemtime($f) . $f] = ['f' => 'unggahan/' . basename($f), 'dipakai' => strpos((string) $isi, 'unggahan/' . basename($f)) !== false];
+    foreach (glob(akar() . '/unggahan/*.jpg') ?: [] as $f) if (substr($f, -8) !== '-640.jpg') $d[filemtime($f) . $f] = ['f' => 'unggahan/' . basename($f), 'dipakai' => strpos((string) $isi, 'unggahan/' . basename($f)) !== false];
     krsort($d);
     return array_values($d);
 }
@@ -54,7 +71,8 @@ function hapus_foto($p): void
     $p = foto_benar($p);
     foreach (daftar_foto() as $f) if ($f['f'] === $p) {
         if ($f['dipakai']) throw new Masalah('Foto ini masih dipakai di website. Ganti dulu di sana.');
-        @unlink(akar() . "/$p");
+        $dasar = akar() . '/' . substr($p, 0, -4);
+        foreach (['.jpg', '.webp', '-640.jpg', '-640.webp'] as $x) if (is_file($dasar . $x)) @unlink($dasar . $x);
         return;
     }
     throw new Masalah('Foto bawaan website tidak bisa dihapus.');
